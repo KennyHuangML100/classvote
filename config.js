@@ -5,8 +5,8 @@
 //   資料安全靠資料庫函式把關。千萬不要放 secret key（sb_secret_ 開頭）或 service_role key。
 // ============================================================
 window.CV_CONFIG = {
-  url: 'https://YOUR-PROJECT-REF.supabase.co',
-  key: 'sb_publishable_YOUR-KEY',
+  url: 'https://udjvsjheqpqbowxvzvdi.supabase.co',
+  key: 'sb_publishable_yUDfCXwxRHRkjT0ZBgDQ7A_76opj5Bc',
 };
 
 // 還沒設定時，在每一頁頂端顯示提醒
