@@ -1,0 +1,2125 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>課堂互動主控台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#f5f3ee; --card:#fff; --ink:#1d1d1b; --muted:#6b6960; --line:#e2ded4; --soft:#faf8f3; --accent:#b4432c; --ok:#2f6b4f; --warn:#fff6d8;
+  --c0:#3d6a9e; --c1:#c47a1c; --c2:#6d4c8c; --c3:#2f6b4f; --c4:#8c3d5c; --c5:#4c7a7a; --c6:#7a6a2f; --c7:#5c5c5c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.wrap{max-width:1500px;margin:0 auto;padding:18px 20px 60px}
+.narrow{max-width:1100px}
+/* 導覽列 */
+.nav{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand{font-weight:900;font-size:18px;letter-spacing:.02em}
+.brand small{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.04em}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:700;color:var(--muted)}
+.tabs a.on{background:var(--ink);color:#fff}
+.navr{display:flex;gap:8px;align-items:center}
+.help{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);color:var(--muted);font-size:13px;font-weight:800;text-decoration:none;vertical-align:middle;margin-left:6px;flex:none}
+.help:hover{border-color:var(--ink);color:var(--ink)}
+.owner{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eef3f8;color:#2b4a6b}
+.acct{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+.acct th,.acct td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:middle}
+.acct th{font-size:12px;color:var(--muted);font-weight:700;background:#fafafa}
+.acct td .acts{display:flex;gap:6px;flex-wrap:wrap}
+.tgroup{margin:22px 0 10px;font-size:15px;color:var(--muted);font-weight:800}
+.ver{font-size:12px;color:var(--muted);padding:6px 12px}
+@media (max-width:760px){ .acct thead{display:none} .acct tr{display:block;border-bottom:1px solid var(--line)} .acct td{display:block;border:0;padding:4px 12px} }
+/* 按鈕 */
+.btn{border:1.5px solid var(--ink);background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.danger{border-color:var(--accent);color:var(--accent)}
+.btn.go{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.stop{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.ghost{border-color:var(--line)}
+.btn.on{background:var(--ink);color:#fff}
+.btn.sm{padding:4px 10px;font-size:13px;border-width:1px}
+.btn.lg{padding:12px 20px;font-size:16px}
+.menu{position:relative;display:inline-block}
+.menu>summary{list-style:none}
+.menu>summary::-webkit-details-marker{display:none}
+.menu .mlist{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;min-width:200px;z-index:5;display:grid}
+.menu .mlist button,.menu .mlist a{border:0;background:none;text-align:left;padding:9px 12px;border-radius:8px;font-weight:500;text-decoration:none;color:var(--ink);font-size:14px}
+.menu .mlist button:hover,.menu .mlist a:hover{background:var(--soft)}
+.menu .mlist .red{color:var(--accent)}
+.menu .mlist hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+/* 通用 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{font-size:15px;margin:0 0 12px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.hint{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.55}
+.empty{color:var(--muted);font-size:14px;line-height:1.6}
+.err{color:var(--accent);margin-top:10px;min-height:1.2em}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.live{background:var(--ok)}.pill.end{background:var(--muted)}.pill.arch{background:#b9b4a6}
+.field label{display:block;font-weight:700;margin:12px 0 6px;font-size:14px}
+.field input,.field textarea,.field select,.qe input,.qe textarea,.qe select{width:100%;font-size:15px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.field input:focus,.qe input:focus,.qe textarea:focus,.qe select:focus{outline:none;border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
+.toast.on{opacity:1}
+.overlay{position:fixed;inset:0;background:rgba(29,29,27,.5);z-index:10;overflow:auto;padding:24px 16px}
+.overlay .panel{max-width:1400px;margin:0 auto;background:var(--bg);border-radius:18px;padding:20px}
+.overlay .panel.sm{max-width:460px;margin-top:10vh}
+.ovtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ovtop h2{margin:0}
+#ov2 .overlay{z-index:30}
+/* 登入 */
+.login{max-width:420px;margin:12vh auto 0}
+.login h1{margin:4px 0 6px;font-size:26px}
+/* 我的課堂 */
+.hbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.hbar h1{margin:0;font-size:24px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;color:var(--muted)}
+.chip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.search{border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;min-width:200px;background:#fff}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.scard{display:flex;flex-direction:column;gap:10px}
+.scard .st{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.scard .t{font-weight:900;font-size:17px;line-height:1.35}
+.scard .meta{font-size:13px;color:var(--muted);display:flex;gap:6px 14px;flex-wrap:wrap}
+.scard .meta b{color:var(--ink)}
+.scard .codebadge{font-weight:900;letter-spacing:.12em;font-size:13px;background:var(--soft);border-radius:6px;padding:2px 8px}
+.scard .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;align-items:center}
+.newcard{border:2px dashed var(--line);background:transparent;display:grid;place-items:center;text-align:center;min-height:170px;color:var(--muted);font-weight:700;text-decoration:none}
+.newcard:hover{border-color:var(--ink);color:var(--ink)}
+.newcard span{font-size:34px;display:block;line-height:1}
+/* 範本 */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.kinds{display:flex;gap:4px;flex-wrap:wrap}
+.kb{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 7px;color:#fff;background:var(--ink)}
+.kb.k-vote{background:var(--c0)}.kb.k-camps{background:var(--c1)}.kb.k-matrix{background:var(--c2)}.kb.k-number{background:var(--c3)}.kb.k-note{background:#5c5c5c}.kb.k-cloud{background:var(--c4)}
+.md{font-size:16px;line-height:1.75;overflow-wrap:anywhere}
+.md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
+.md h1{font-size:1.45em;margin:.9em 0 .4em}.md h2{font-size:1.25em;margin:.9em 0 .4em;color:var(--ink)}.md h3{font-size:1.1em;margin:.8em 0 .3em}
+.md p{margin:.6em 0}.md ul,.md ol{padding-left:1.4em;margin:.6em 0}.md li{margin:.25em 0}
+.md a{color:var(--c0)}.md img{max-width:100%;height:auto;border-radius:8px}
+.md blockquote{margin:.8em 0;padding:.3em 1em;border-left:4px solid var(--line);color:var(--muted)}
+.md code{background:#f1efe9;border-radius:5px;padding:1px 5px;font-size:.92em}
+.md pre{background:#f1efe9;border-radius:10px;padding:12px;overflow-x:auto}.md pre code{background:none;padding:0}
+.md table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto;font-size:.92em}.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.md hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}
+.scr .md{font-size:clamp(18px,1.6vw,28px)}
+.mdhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;margin-bottom:6px}
+.qe textarea.mdsrc{min-height:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.55}
+.cbx{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:500;cursor:pointer}.qe .cbx input{width:auto;margin:0}
+.wcloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.3em .9em;padding:18px 8px;min-height:220px;line-height:1.15;font-size:15px}
+.scr .wcloud{font-size:clamp(16px,1.5vw,26px)}
+.wcloud .w{white-space:nowrap}.wcloud .w sup{font-size:.4em;color:var(--muted);margin-left:2px;font-weight:700}
+.wcloud.pickable .w{cursor:pointer;border-radius:8px;padding:0 4px}.wcloud.pickable .w:hover{background:#f1efe9}
+.scr .kind{font-size:clamp(14px,1.2vw,18px);padding:3px 10px}
+/* 開新課堂 */
+.starts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.start{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;text-align:left;max-width:300px}
+.start b{display:block;font-size:14px}
+.start span{font-size:12px;color:var(--muted)}
+.start.on{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.sticky{position:sticky;bottom:0;z-index:4;background:linear-gradient(transparent,var(--bg) 30%);padding:24px 0 6px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+/* 題組編輯器 */
+.ed-tools{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:16px}
+.ed-grid{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start;margin-top:10px}
+@media (max-width:1100px){.ed-grid{grid-template-columns:1fr}.ed-pv{display:none}.pv-open .ed-pv{display:block;position:fixed;inset:0;z-index:25;background:rgba(29,29,27,.6);padding:20px;overflow:auto}}
+.ed-pv{position:sticky;top:12px}
+.ed-pv .pvclose{display:none}
+.pv-open .ed-pv .pvclose{display:inline-flex;margin:0 auto 10px}
+.phone{width:340px;max-width:100%;margin:0 auto;height:640px;max-height:80vh;border:10px solid var(--ink);border-radius:36px;overflow:hidden;background:var(--bg)}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.pvcap{text-align:center;font-size:13px;color:var(--muted);margin:8px 0;font-weight:700}
+.pv-open .pvcap{color:#fff}
+.qe{border:1px solid var(--line);border-radius:14px;margin-top:10px;background:#fff;transition:box-shadow .15s}
+.qe.active{box-shadow:0 0 0 2px var(--ink)}
+.qe.drop-before{box-shadow:0 -4px 0 0 var(--accent)}
+.qe.drop-after{box-shadow:0 4px 0 0 var(--accent)}
+.qe.dragging{opacity:.4}
+.qe .qh{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;user-select:none}
+.qe .grip{cursor:grab;color:var(--muted);font-size:18px;padding:0 2px;line-height:1}
+.qe .qn{font-weight:900;white-space:nowrap}
+.qe .qt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.qe .qt.blank{color:var(--accent)}
+.qe .qbtns{display:flex;gap:4px;flex:none}
+.qe .qbtns button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 8px;font-size:13px;color:var(--ink)}
+.qe .qbtns button:disabled{opacity:.3}
+.qe .qbtns .rm{color:var(--accent)}
+.qe .chev{transition:transform .15s;display:inline-block}
+.qe.open .chev{transform:rotate(180deg)}
+.qe .qb{display:none;padding:0 14px 14px;border-top:1px solid var(--line)}
+.qe.open .qb{display:block}
+.qe label{display:block;font-weight:700;margin:12px 0 6px;font-size:14px}
+.qe textarea{min-height:84px}
+.qe .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qe .row3{display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px}
+@media (max-width:720px){.qe .row,.qe .row3{grid-template-columns:1fr}.qe .qbtns .opt{display:none}}
+/* 主控台 */
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top .eyebrow{font-size:13px;color:var(--muted);letter-spacing:.04em}
+.top .eyebrow a{color:var(--muted)}
+.top .ctitle{font-size:18px;font-weight:900;margin:2px 0 0}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.banner{margin-top:14px;border-radius:12px;padding:12px 16px;background:var(--warn);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:700}
+.qnav{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.qnav select{flex:1;min-width:260px;max-width:720px;padding:9px 12px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;font-weight:700}
+.qhead{margin-top:14px}
+.qhead h1{font-size:28px;line-height:1.3;margin:0;font-weight:900}
+.qhead .prompt{font-size:16px;color:var(--muted);margin-top:6px;line-height:1.6}
+.kind{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:5px;background:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:280px 1fr 400px;gap:16px;margin-top:16px}
+@media (max-width:1180px){.grid{grid-template-columns:1fr 1fr}.grid .picks{grid-column:1 / -1}}
+@media (max-width:720px){.grid{grid-template-columns:1fr}}
+.qr{display:grid;place-items:center;padding:8px;background:#fff}
+@media (max-width:720px){
+  .qrcard .qr,.qrcard .url,.qrcard h2{display:none}
+  .grid .qrcard{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+  .qrcard .code{font-size:22px;margin:0}
+  .qrcard .count{margin:0;line-height:1.5;font-size:13px;text-align:right}
+  .qrcard .count b{font-size:18px}
+  .ctrls .btn{padding:6px 10px;font-size:14px}
+  .qhead h1{font-size:21px}
+  .qnav select{min-width:0;flex-basis:100%;order:-1}
+  .grid .picks{order:-1}
+  .grid .qrcard{order:-2}
+}
+.qr img,.qr canvas{width:100%!important;height:auto!important;max-width:240px}
+.code{font-size:38px;font-weight:900;letter-spacing:.18em;text-align:center;margin-top:6px}
+.url{font-size:12px;color:var(--muted);text-align:center;word-break:break-all;margin-top:4px}
+.count{font-size:15px;text-align:center;margin-top:10px;line-height:1.9}
+.count b{font-size:28px;font-weight:900}
+.status{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;color:#fff}
+.bars{display:grid;gap:14px}
+.bar .lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bar .lab .t{font-weight:900;font-size:20px}
+.bar .lab .n{font-weight:900;font-size:28px}
+.bar .lab .p{font-size:15px;color:var(--muted);margin-left:6px}
+.bar .track{height:30px;background:#efece4;border-radius:8px;overflow:hidden;margin-top:6px}
+.bar .fill{height:100%;border-radius:8px;transition:width .5s ease}
+.bar .desc{font-size:13px;color:var(--muted);margin-top:4px}
+.move{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.move table{border-collapse:collapse;width:100%;font-size:15px}
+.move th,.move td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.move th{background:var(--soft);font-weight:700}
+.move td.same{color:var(--muted)}
+.move td.hot{font-weight:900}
+.camps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.campcol{border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.campcol .ch{color:#fff;padding:10px 12px}
+.campcol .ch .t{font-weight:900;font-size:17px}
+.campcol .ch .n{font-size:13px;opacity:.9}
+.campcol ul{list-style:none;margin:0;padding:6px}
+.campcol li{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 6px;border-radius:6px;font-size:15px}
+.campcol li:nth-child(odd){background:var(--soft)}
+.campcol select{font-size:12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--muted);max-width:90px}
+.campbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.role{margin-bottom:14px}
+.role .rn{font-weight:900;font-size:16px;margin-bottom:6px}
+.role .bs{display:flex;flex-wrap:wrap;gap:6px}
+.role .bs button{border:0;border-radius:8px;padding:7px 12px;font-weight:700;color:#fff}
+.role .bs button.any{background:var(--ink)}
+.pk{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#fff}
+.pk.new{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.96);background:var(--warn)}100%{transform:none;background:#fff}}
+.pk .r{font-size:13px;font-weight:700;color:var(--muted)}
+.pk .nm{font-size:30px;font-weight:900;line-height:1.2;margin:2px 0}
+.chip2{display:inline-block;color:#fff;font-weight:700;border-radius:6px;padding:1px 8px;font-size:14px}
+.pk .rs{font-size:15px;margin-top:6px;line-height:1.5}
+.pk .act{display:flex;gap:6px;margin-top:8px}
+.pk.done{opacity:.5}
+.pk.done .nm{text-decoration:line-through}
+.shuffle{font-size:34px;font-weight:900;text-align:center;padding:18px 0;border:2px dashed var(--ink);border-radius:12px;margin-top:10px}
+.reasons{margin-top:16px}
+.rcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.rcol h3{margin:0 0 8px;font-size:16px}
+.ritem{font-size:14px;padding:8px 10px;border-radius:8px;background:var(--soft);margin-bottom:6px;display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+.ritem .who{font-weight:700;margin-right:6px}
+.ritem .x{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;padding:0 2px}
+.reasons.hidden-names .who{filter:blur(8px)}
+.heat{border-collapse:separate;border-spacing:4px;width:100%}
+.heat th{font-size:15px;font-weight:900;padding:6px}
+.heat th.rh{text-align:left;font-size:16px;width:34%}
+.heat th.rh small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.heat td{position:relative;text-align:center;border-radius:10px;padding:10px 4px;background:color-mix(in srgb, var(--hc) calc(var(--a) * 100%), #f3f0e8)}
+.heat.ctl td{cursor:pointer}
+.heat.ctl td:hover{filter:brightness(.92)}
+.heat td b{display:block;font-size:24px;font-weight:900}
+.heat td span{font-size:13px}
+.heat td.hot2{box-shadow:inset 0 0 0 3px var(--ink)}
+.rolechip{background:#fff!important;color:var(--ink)!important;border:1.5px solid var(--ink)!important}
+.rolechip.on{background:var(--ink)!important;color:#fff!important}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.stats div{background:var(--soft);border-radius:10px;padding:8px 14px;min-width:90px}
+.stats span{display:block;font-size:12px;color:var(--muted)}
+.stats b{font-size:24px;font-weight:900}
+.stats .ans{background:var(--warn)}
+.hist{position:relative;display:flex;align-items:flex-end;gap:4px;height:220px;border-bottom:2px solid var(--ink);margin-top:26px}
+.hb{flex:1;height:100%;display:flex;align-items:flex-end}
+.hf{width:100%;background:var(--c0);border-radius:6px 6px 0 0;display:flex;justify-content:center;color:#fff;font-weight:700;font-size:13px;padding-top:2px;min-height:0}
+.mark{position:absolute;top:-22px;bottom:0;width:0;border-left:2px dashed var(--ink)}
+.mark span{position:absolute;top:0;left:4px;font-size:12px;font-weight:700;white-space:nowrap}
+.mark.ansm{border-left:3px solid var(--accent)}
+.mark.ansm span{color:var(--accent);left:auto;right:6px}
+.haxis{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px}
+.reveal-note{margin-top:12px;background:var(--warn);border-radius:10px;padding:10px 12px;font-weight:700}
+.hiddenres{display:grid;place-items:center;text-align:center;min-height:240px;color:var(--muted)}
+.hiddenres b{display:block;font-size:72px;color:var(--ink);line-height:1.1}
+.peekbar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff6d8;border:1px solid #e8d38a;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+/* 大 QR code */
+.bigqr{position:fixed;inset:0;z-index:15;background:#fff;display:grid;place-items:center;text-align:center;padding:20px}
+.bigqr .qr img,.bigqr .qr canvas{max-width:min(62vh,80vw)!important}
+.bigqr .code{font-size:min(12vh,90px)}
+.bigqr .t{font-size:24px;font-weight:900}
+.bigqr .close{position:absolute;top:16px;right:16px}
+/* 投影畫面 */
+body.screen{overflow-x:hidden}
+.scr{padding:24px 36px 40px;max-width:none}
+.scr .shead{display:flex;gap:24px;justify-content:space-between;align-items:flex-start}
+.scr .shead h1{font-size:clamp(28px,3.2vw,48px);line-height:1.25;margin:6px 0 0;font-weight:900}
+.scr .shead .prompt{font-size:clamp(16px,1.5vw,22px);color:var(--muted);margin-top:8px;line-height:1.55}
+.scr .sqr{flex:none;text-align:center;background:#fff;border-radius:16px;padding:10px 14px;border:1px solid var(--line)}
+.scr .sqr .qr img,.scr .sqr .qr canvas{max-width:150px}
+.scr .sqr .code{font-size:26px;margin-top:2px}
+.scr .sqr .n{font-size:13px;color:var(--muted)}
+.scr .sgrid2{display:grid;grid-template-columns:1fr minmax(320px,32%);gap:20px;margin-top:22px}
+.scr .card h2{font-size:17px}
+.scr .bar .lab .t{font-size:26px}.scr .bar .lab .n{font-size:38px}.scr .bar .track{height:42px}
+.pkbig{text-align:center;padding:10px 0 4px}
+.pkbig .r{font-size:18px;color:var(--muted);font-weight:700}
+.pkbig .nm{font-size:clamp(44px,5vw,80px);font-weight:900;line-height:1.15;margin:6px 0}
+.pkbig .rs{font-size:20px;line-height:1.5;margin-top:8px}
+.pkbig.spin .nm{color:var(--muted)}
+.pksmall{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+.pksmall .who{font-weight:700}
+.fsbtn{position:fixed;right:14px;bottom:14px;opacity:.15;transition:opacity .2s;z-index:6}
+.fsbtn:hover{opacity:1}
+body.idle{cursor:none}
+body.idle .fsbtn{opacity:0}
+/* 回顧 */
+.rv-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.rv-head h1{margin:4px 0;font-size:26px}
+.rv-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.rv-stats div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:110px}
+.rv-stats span{display:block;font-size:12px;color:var(--muted)}
+.rv-stats b{font-size:26px;font-weight:900}
+.exports{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:16px}
+.exports button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px}
+.exports button b{display:block}
+.exports button span{font-size:12px;color:var(--muted)}
+.rvq{margin-top:16px}
+.rvq h3{margin:0;font-size:20px;line-height:1.35}
+.rvq .sub{font-size:13px;color:var(--muted);margin:4px 0 14px}
+.rvq .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+@media (max-width:900px){.rvq .cols{grid-template-columns:1fr}}
+.rvq details{margin-top:12px}
+.rvq summary{cursor:pointer;font-weight:700;color:var(--muted)}
+.plist{display:grid;gap:6px}
+.plist div{background:var(--soft);border-radius:8px;padding:6px 10px;font-size:14px}
+.roster{width:100%;border-collapse:collapse;font-size:14px}
+.roster th,.roster td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.roster th{color:var(--muted);font-weight:700}
+/* 學生名單 */
+.rs-empty{text-align:center;padding:36px 16px}
+.rs-drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;background:var(--soft)}
+.rs-drop.over{border-color:var(--ink);background:#fff}
+.rs-drop .hint{margin-top:10px}
+#pasteArea textarea{width:100%;margin-top:12px;font-size:14px;padding:10px;border:1.5px solid var(--line);border-radius:10px}
+.rs-map{margin-top:14px;border:1.5px solid var(--ink);border-radius:14px;padding:14px;background:#fff}
+.rs-maphead{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.rs-scroll{overflow-x:auto;margin-top:8px}
+.rs-table{border-collapse:collapse;font-size:14px;width:100%}
+.rs-table th,.rs-table td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.rs-table th{color:var(--muted);font-weight:700;white-space:nowrap}
+.rs-table td.off{color:#bbb5a6;text-decoration:line-through}
+.rs-table tr.absent td{color:var(--muted)}
+.rs-table .ok{color:var(--ok);font-weight:700}
+.rs-h{color:var(--ink);font-weight:900;margin-bottom:6px}
+.rs-role{font-size:13px;padding:5px 6px;border-radius:8px;border:1.5px solid var(--line);background:#fff;max-width:190px}
+.rs-role.r-name{border-color:var(--accent);color:var(--accent);font-weight:700}
+.rs-role.r-group{border-color:var(--c0);color:var(--c0);font-weight:700}
+.rs-role.r-skip{color:var(--muted)}
+.rs-edit td{padding:3px 4px}
+.rs-edit input{width:100%;min-width:90px;border:1px solid transparent;border-radius:6px;padding:5px 6px;background:transparent;font-size:14px}
+.rs-edit input:hover{border-color:var(--line)}
+.rs-edit input:focus{outline:none;border-color:var(--ink);background:#fff}
+.rs-edit td.n{color:var(--muted);font-size:12px;padding-top:9px}
+.rs-edit tr.dup td{background:#fff1dc}
+.rs-colh{display:flex;align-items:center;gap:2px}
+.rs-colh input{font-weight:700;color:var(--muted)}
+.x{border:0;background:none;color:var(--muted);font-size:18px;line-height:1;padding:4px 6px;border-radius:6px}
+.x:hover{background:var(--soft);color:var(--accent)}
+.rs-ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rs-gl{font-size:13px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px}
+.rs-gl input{width:110px;padding:5px 8px;border:1.5px solid var(--line);border-radius:8px}
+.rs-warn{background:var(--warn);border:1px solid #e8d38a;border-radius:10px;padding:8px 12px;font-size:14px;margin-top:10px}
+.rs-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rs-stats div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.rs-stats span{display:block;font-size:13px;color:var(--muted)}
+.rs-stats b{font-size:26px;font-weight:900}
+.rs-off{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.rs-sel{font-size:14px;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
+.rs-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.rs-count{font-size:14px;line-height:1.6;margin-top:6px;display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px}
+.rs-count span{white-space:nowrap}
+.rs-count b{font-size:inherit !important}
+.qrtools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.role .bs button.silent{background:#fff;color:#5d584c;border:1.5px dashed #8a8577}
+.pk .pinfo{font-size:14px;color:var(--muted);margin:0 0 6px;line-height:1.45}
+.pk .pinfo.off{color:var(--accent)}
+.rvq.arch summary{cursor:pointer;line-height:1.6}
+.arq{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.rs-pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+@media (max-width:720px){.rs-stats{grid-template-columns:repeat(2,1fr)}}
+@media print{
+  .nav,.exports,.noprint,.toast{display:none!important}
+  body{background:#fff}
+  .card{break-inside:avoid;border-color:#ccc}
+  .rvq details{display:block}
+  .rvq details>*{display:block}
+}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<div id="ov"></div>
+<div id="ov2"></div>
+<div class="toast" id="toast"></div>
+<script src="vendor/marked-12.0.2.min.js"></script>
+<script src="vendor/purify-3.1.6.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+  const PRICE = [
+    { key:'A', label:'維持 890 元', desc:'吸收成本' },
+    { key:'B', label:'調到 990 元', desc:'跟進競品' },
+    { key:'C', label:'推出新規格', desc:'用新規格重新定價' },
+  ];
+  const PRESET = {
+    title: '範例｜新產品定價工作坊',
+    questions: [
+      { kind:'cloud', title:'聽到「漲價」，你第一個想到的詞是？', prompt:'最多寫 3 個詞', options:[], roles:['分享者'], settings:{ max_words:3 } },
+      { kind:'note', title:'個案背景', prompt:'', options:[], roles:['提問者'],
+        body:'## 背景\n\n某公司的旗艦產品成本上升 **12%**。\n\n- 競品價格：990 元\n- 現有售價：890 元', settings:{ comments:true } },
+      { kind:'vote', title:'你建議怎麼定價？（討論前）', prompt:'選一個並寫一句理由，課末會再投一次對照。', options: PRICE, roles:['正方代表', '反方代表'] },
+      { kind:'number', title:'你估計漲價後的月銷量會掉幾 %？', prompt:'', options:[], unit:'%', answer:8, answer_text:'去年類似調價掉了 8%', roles:['說明推估'] },
+      { kind:'matrix', title:'三種做法的風險評估', prompt:'每一列選一個風險高低',
+        rows:[ { key:'A', label:'維持售價', desc:'' }, { key:'B', label:'調價', desc:'' }, { key:'C', label:'新規格', desc:'' } ],
+        options:[ { key:'L', label:'低' }, { key:'M', label:'中' }, { key:'H', label:'高' } ], roles:['風險分析師'] },
+      { kind:'camps', title:'分陣營辯論', prompt:'依分到的陣營準備 3 分鐘論點',
+        options:[ { key:'1', label:'維持派', desc:'' }, { key:'2', label:'調價派', desc:'' }, { key:'3', label:'新規格派', desc:'' } ], roles:['主辯', '副手'] },
+      { kind:'vote', title:'你建議怎麼定價？（討論後）', prompt:'和第三題對照，看看票數怎麼移動。', options: PRICE, roles:['改變立場的人'], compare_to: 3 },
+    ],
+  };
+
+  const BLANK_Q = ()=>({ kind:'vote', title:'', prompt:'', options:[{key:'A',label:'支持',desc:''},{key:'B',label:'反對',desc:''}], roles:['發言人'] });
+
+  const $app = document.getElementById('app');
+  const $ov = document.getElementById('ov');
+  const $ov2 = document.getElementById('ov2');
+  const store = {
+    get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+    set(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  };
+  let TOKEN = store.get('cv_token');
+  let ME = store.get('cv_me');
+  const isAdmin = ()=> !!(ME && ME.role==='admin');
+  function help(anchor, title){ return `<a class="help" href="manual.html#${anchor}" target="_blank" rel="noopener" title="${cvEsc(title||'看使用手冊')}" aria-label="使用手冊：${cvEsc(title||'')}">?</a>`; }
+  function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),2600); }
+  function errText(m){
+    const map = {
+      unauthorized:'帳號或密碼不對，或登入已過期', locked:'輸錯太多次，帳號暫時鎖住 15 分鐘；急用請找管理者重設密碼', disabled:'這個帳號已停用，請聯絡管理者',
+      not_admin:'只有管理者可以使用這個功能', not_owner:'這是其他老師分享的範本，不能修改；可以先複製成你的範本', login_taken:'這個帳號已經有人使用',
+      bad_login:'帳號要 3 到 80 個字，不能有空白', same_password:'新密碼不能和目前的密碼一樣', cannot_disable_self:'不能停用自己的帳號',
+      no_teacher:'找不到這位老師', too_many_teachers:'帳號已達 200 個上限', bad_questions:'題組格式不對（至少 1 題、最多 60 題）', ended:'這堂課已經結束',
+      not_archived:'只能刪除已封存的課堂', confirm_mismatch:'輸入的課堂代碼不對', wrong_password:'目前的密碼不對',
+      password_too_short:'新密碼至少要 8 個字', name_required:'請填名稱', too_many_templates:'範本已達 200 個上限',
+      no_answer:'這一題沒有設定答案，不能抽「最接近」', no_session:'找不到這堂課',
+      empty_roster:'名單裡沒有任何姓名', too_many_people:'一份名單最多 500 人', too_many_rosters:'名單已達 200 份上限', bad_roster:'名單格式不對',
+      no_person:'名單上找不到這個人', no_member:'找不到這位學員', pdf_no_text:'這個 PDF 讀不到文字，可能是掃描成圖片的檔案，請改用 Excel 檔或直接貼上',
+      grid_empty:'檔案裡沒有內容', lib_failed:'讀檔元件載入失敗，請檢查網路後再試一次', read_failed:'讀不到這個檔案',
+    };
+    if(/Could not find the function|does not exist/.test(m||'')) return '資料庫還沒更新，請先在 Supabase 執行最新的 SQL 檔（classvote/supabase/）';
+    if(/Invalid PDF|InvalidPDF|password/i.test(m||'')) return '這個 PDF 打不開（可能有密碼或檔案損毀）';
+    if(map[m]) return map[m];
+    const r = /^(title_required|bad_options|bad_rows|bad_roles|bad_key_options|bad_key_rows|bad_kind)_(\d+)$/.exec(m||'');
+    if(r){ const why = { title_required:'沒有題目', bad_options:'選項數量不對（投票、陣營 2–8 個，矩陣欄 2–6 個）', bad_rows:'矩陣的列要 2 到 10 個', bad_roles:'至少要有 1 個抽點角色（最多 6 個）', bad_key_options:'選項代號空白、重複、超過 3 個字或含冒號', bad_key_rows:'列代號空白、重複、超過 3 個字或含冒號', bad_kind:'題型不對' }[r[1]]; return `第 ${r[2]} 題：${why}`; }
+    return m;
+  }
+  const KINDS = { vote:'投票（選項＝抽點池）', camps:'陣營分派（全班隨機平均分組）', matrix:'矩陣（每列各選一欄，熱度表）', number:'數字估算（分布＋中位數＋公布答案）', note:'講義（Markdown，可開放留言）', cloud:'文字雲（學生寫關鍵字）' };
+  const KSHORT = { vote:'投票', camps:'陣營', matrix:'矩陣', number:'估算', note:'講義', cloud:'文字雲' };
+  const NOOPT = k => ['number','note','cloud'].includes(k);
+  const KLABEL = { camps:'陣營分派', matrix:'矩陣', number:'數字估算', note:'講義', cloud:'文字雲' };
+  function dt(s, withYear){ if(!s) return ''; const d=new Date(s); return d.toLocaleString('zh-TW',{hour12:false, ...(withYear?{year:'numeric'}:{}), month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'}); }
+  function day(s){ if(!s) return ''; return new Date(s).toLocaleDateString('zh-TW',{year:'numeric',month:'numeric',day:'numeric',weekday:'short'}); }
+  function fmt(n){ return n==null ? '' : Number(n).toLocaleString('zh-TW', { maximumFractionDigits: 2 }); }
+  function clone(x){ return JSON.parse(JSON.stringify(x)); }
+  function safeName(s){ return String(s||'').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,60); }
+  function deviceLabel(){
+    const u = navigator.userAgent;
+    const os = /iPhone|iPad/.test(u)?'iOS':/Android/.test(u)?'Android':/Mac OS X/.test(u)?'Mac':/Windows/.test(u)?'Windows':'其他';
+    const br = /Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':/Firefox\//.test(u)?'Firefox':'瀏覽器';
+    return `${os}・${br}`;
+  }
+  // 清掉伺服器回傳、不該送回去的欄位
+  function plainQuestions(qs){
+    return (qs||[]).map(q=>{ const o = { kind:q.kind||'vote', title:q.title||'', prompt:q.prompt||'', options:q.options||[], roles:q.roles||['發言人'] };
+      if(q.kind==='matrix') o.rows = q.rows||[];
+      if(q.kind==='number'){ o.unit = q.unit||''; o.answer = q.answer!=null ? String(q.answer) : null; o.answer_text = q.answer_text||''; }
+      if(q.kind==='note'){ o.body = q.body||''; o.settings = { comments: !!(q.settings && q.settings.comments) }; }
+      if(q.kind==='cloud'){ o.settings = { max_words: (q.settings && q.settings.max_words) || 3 }; }
+      if((q.kind||'vote')==='vote' && q.compare_to) o.compare_to = q.compare_to;
+      return o; });
+  }
+
+  // ---------- 對話框 ----------
+  function ask({ title, text, fields, ok, danger }){
+    return new Promise(res=>{
+      $ov2.innerHTML = `<div class="overlay"><div class="panel sm">
+        <h2 style="margin:0 0 6px">${cvEsc(title)}</h2>${text?`<div class="hint" style="font-size:14px">${text}</div>`:''}
+        <form id="askf">${(fields||[]).map(f=>`<div class="field"><label for="ask_${f.id}">${cvEsc(f.label)}</label>
+          <input id="ask_${f.id}" type="${f.type||'text'}" value="${cvEsc(f.value||'')}" placeholder="${cvEsc(f.placeholder||'')}" ${f.type==='password'?'autocomplete="new-password"':''}></div>`).join('')}
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
+          <button type="button" class="btn ghost" id="askc">取消</button><button type="submit" class="btn ${danger?'stop':'dark'}">${cvEsc(ok||'確定')}</button></div></form></div></div>`;
+      const done = v=>{ $ov2.innerHTML=''; res(v); };
+      const first = $ov2.querySelector('input'); if(first){ first.focus(); first.select && first.select(); }
+      document.getElementById('askc').onclick = ()=>done(null);
+      document.getElementById('askf').onsubmit = e=>{ e.preventDefault(); const v={}; (fields||[]).forEach(f=>v[f.id]=document.getElementById('ask_'+f.id).value); done(v); };
+    });
+  }
+
+  // ---------- 下載 ----------
+  function csv(rows){ return '﻿' + rows.map(r=>r.map(c=>{ const s = c==null ? '' : String(c); return /[",\n\r]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }).join(',')).join('\r\n'); }
+  function download(name, text, type){
+    const b = new Blob([text], { type: type || 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function pickFile(accept){
+    return new Promise(res=>{ const i=document.createElement('input'); i.type='file'; i.accept=accept||''; i.onchange=()=>{ const f=i.files[0]; if(!f) return res(null); const r=new FileReader(); r.onload=()=>res(r.result); r.readAsText(f); }; i.click(); });
+  }
+
+  // ---------- QR code ----------
+  const qrCache = {};
+  function qrInto(el, text){
+    if(!el) return;
+    if(!window.QRCode){ el.textContent = 'QR code 元件載入失敗，請讓學生輸入網址與代碼'; return; }
+    if(!qrCache[text]){ const tmp=document.createElement('div'); new QRCode(tmp, { text, width:560, height:560, correctLevel:QRCode.CorrectLevel.M }); qrCache[text]=tmp; }
+    const src = qrCache[text].querySelector('img[src^="data"]') || qrCache[text].querySelector('canvas');
+    let node;
+    if(src && src.tagName==='IMG'){ node = new Image(); node.src = src.src; node.alt = 'QR code'; }
+    else if(src && src.toDataURL){ node = new Image(); node.src = src.toDataURL(); node.alt = 'QR code'; }
+    else { node = qrCache[text].cloneNode(true); }
+    el.innerHTML = ''; el.appendChild(node);
+  }
+  function studentUrl(code){ return new URL('index.html?c=' + code, location.href).href; }
+
+  // ---------- 導覽列 ----------
+  function navHtml(tab){
+    return `<div class="nav">
+      <div class="brand">課堂互動<small>老師管理介面</small></div>
+      <div class="tabs"><a href="#" class="${tab==='home'?'on':''}">我的課堂</a><a href="#templates" class="${tab==='tpl'?'on':''}">題組範本</a><a href="#rosters" class="${tab==='roster'?'on':''}">學生名單</a>${isAdmin()?`<a href="#accounts" class="${tab==='acct'?'on':''}">帳號管理</a>`:''}</div>
+      <div class="navr">
+        <a class="btn go" href="#new">＋ 開新課堂</a>
+        <a class="btn ghost" href="manual.html" target="_blank" rel="noopener" id="manualBtn">？使用手冊</a>
+        <details class="menu"><summary class="btn ghost" aria-label="帳號設定">${cvEsc(ME&&ME.name?ME.name:'設定')} ▾</summary><div class="mlist">
+          ${ME&&ME.login?`<div class="ver">${cvEsc(ME.login)}${isAdmin()?'（管理者）':''}</div>`:''}
+          <button data-nav="pw">更改密碼</button>
+          ${isAdmin()?'<a href="#accounts">帳號管理</a>':''}
+          <hr><button data-nav="out">登出這台裝置</button><button data-nav="outall" class="red">登出我所有的裝置</button>
+          <div class="ver">課堂互動 ${cvEsc(window.CV_VERSION||'')}</div></div></details>
+      </div></div>`;
+  }
+  function bindNav(){
+    document.querySelectorAll('[data-nav]').forEach(b=> b.onclick = async ()=>{
+      b.closest('details').open = false;
+      const a = b.dataset.nav;
+      if(a==='out'){ try{ await cvRpc('cv_logout', { p_token: TOKEN, p_all: false }); }catch(e){} logoutLocal('已登出這台裝置。'); }
+      if(a==='outall'){ if(!confirm('登出你所有的裝置？包括投影電腦和手機，下次都要重新輸入帳號密碼。')) return;
+        try{ await cvRpc('cv_logout', { p_token: TOKEN, p_all: true }); logoutLocal('所有裝置都已登出。'); }catch(e){ toast('失敗：'+errText(e.message)); } }
+      if(a==='pw') changePassword(false);
+    });
+    document.addEventListener('click', e=>{ document.querySelectorAll('details.menu[open]').forEach(d=>{ if(!d.contains(e.target)) d.open=false; }); }, { once:true, capture:true });
+  }
+  function clearLogin(){ TOKEN = null; ME = null; store.set('cv_token', null); store.set('cv_me', null); }
+  function logoutLocal(msg){ clearLogin(); location.hash = ''; renderLogin(msg); }
+  async function changePassword(forced){
+    const v = await ask({ title: forced ? '第一次登入，請設定你自己的密碼' : '更改密碼',
+      text: forced ? '管理者給你的是初始密碼。設定新密碼後就能開始使用，之後用新密碼登入。' : '改完後，你其他已登入的裝置都會被登出，只保留這一台。', ok: forced ? '設定並開始使用' : '更改',
+      fields:[{id:'old',label: forced ? '初始密碼' : '目前的密碼',type:'password'},{id:'n1',label:'新密碼（至少 8 個字）',type:'password'},{id:'n2',label:'再輸入一次新密碼',type:'password'}] });
+    if(!v){ if(forced) logoutLocal('需要先設定新密碼才能使用。'); return false; }
+    if(v.n1 !== v.n2){ toast('兩次輸入的新密碼不一樣'); return forced ? changePassword(true) : false; }
+    try{ await cvRpc('cv_change_password', { p_token: TOKEN, p_old: v.old, p_new: v.n1 }); toast('密碼已更改');
+      if(ME){ ME.must_change = false; store.set('cv_me', ME); } return true; }
+    catch(e){ toast('無法更改：'+errText(e.message)); return forced ? changePassword(true) : false; }
+  }
+  async function tcall(fn, args){
+    try{ return await cvRpc(fn, Object.assign({ p_token: TOKEN }, args)); }
+    catch(e){ if(e.message==='unauthorized'){ clearLogin(); renderLogin('登入已過期，請重新登入。', location.hash); } throw e; }
+  }
+
+  // ---------- 登入 ----------
+  function renderLogin(msg, back){
+    stopAll();
+    document.title = '課堂互動｜老師登入';
+    $app.innerHTML = `<div class="login">
+      <div class="hint" style="letter-spacing:.04em">課堂互動｜老師管理介面</div>
+      <h1>老師登入</h1>
+      <div class="card" style="margin-top:14px">
+        <form id="lf" class="field">
+          <label for="lid" style="margin-top:0">帳號（通常是你的 Email）</label>
+          <input id="lid" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" value="${cvEsc(store.get('cv_last_login')||'')}">
+          <label for="pw">密碼</label>
+          <input id="pw" type="password" autocomplete="current-password">
+          <button class="btn dark lg" style="width:100%;justify-content:center;margin-top:14px" type="submit">登入</button>
+          <div class="err" id="lerr">${cvEsc(msg||'')}</div>
+        </form>
+        <div class="hint">登入後這台裝置會記住 90 天，不必每次輸入。投影電腦、手機各登入一次，就能一台投影、一台操作。<br>在公用電腦上課完記得從右上角的名字選單登出。<br>還沒有帳號、或忘記密碼：請找管理者開帳號或重設密碼。<a href="manual.html#account" target="_blank" rel="noopener">使用手冊</a></div>
+      </div></div>`;
+    (document.getElementById(store.get('cv_last_login') ? 'pw' : 'lid')).focus();
+    document.getElementById('lf').onsubmit = async e=>{
+      e.preventDefault();
+      const err = document.getElementById('lerr'); err.textContent = '登入中…';
+      try{
+        const lid = document.getElementById('lid').value.trim();
+        const r = await cvRpc('cv_login2', { p_login: lid, p_password: document.getElementById('pw').value, p_label: deviceLabel() });
+        if(r.error){ err.textContent = errText(r.error); return; }
+        TOKEN = r.token; ME = r.me; store.set('cv_token', TOKEN); store.set('cv_me', ME); store.set('cv_last_login', lid);
+        if(ME.must_change && !(await changePassword(true))) return;
+        if(back && back !== location.hash) location.hash = back; else route();
+      }catch(e2){ err.textContent = errText(e2.message); }
+    };
+  }
+
+  // ---------- 我的課堂 ----------
+  let homeFilter = store.get('cv_home_filter') || 'active', homeQuery = '', homeScope = store.get('cv_home_scope') || 'mine';
+  async function renderHome(){
+    document.title = '我的課堂｜課堂互動';
+    $app.className = 'wrap';
+    $app.innerHTML = navHtml('home') + `<div class="empty" style="padding:40px;text-align:center">載入中…</div>`;
+    bindNav();
+    let list;
+    const g = GEN;
+    try{ list = await tcall('cv_t_sessions', {}); if(g!==GEN) return; }catch(e){ if(g!==GEN) return; if(TOKEN) $app.innerHTML = navHtml('home') + `<div class="err">讀取失敗：${cvEsc(errText(e.message))}</div>`; return; }
+    const status = s => s.archived ? 'arch' : (s.ended_at ? 'end' : 'live');
+    const others = list.filter(s=> s.mine===false).length;
+    if(isAdmin() && homeScope==='mine') list = list.filter(s=> s.mine!==false);
+    const counts = { active: list.filter(s=>!s.archived).length, live: list.filter(s=>status(s)==='live').length, end: list.filter(s=>status(s)==='end').length, arch: list.filter(s=>s.archived).length };
+    const draw = ()=>{
+      const q = homeQuery.trim().toLowerCase();
+      const shown = list.filter(s=> (homeFilter==='active' ? !s.archived : status(s)===homeFilter) && (!q || (s.title+' '+s.code).toLowerCase().includes(q)));
+      $app.innerHTML = navHtml('home') + `
+        <div class="hbar"><h1>${isAdmin() && homeScope==='all' ? '所有老師的課堂' : '我的課堂'}${help('home','我的課堂')}</h1>
+          <div class="filters">
+            ${isAdmin() && others ? `<button class="chip ${homeScope==='mine'?'on':''}" data-scope="mine">只看我的</button><button class="chip ${homeScope==='all'?'on':''}" data-scope="all">所有老師</button><span style="width:10px"></span>` : ''}
+            ${[['active','全部'],['live','進行中'],['end','已結束'],['arch','封存']].map(([k,l])=>`<button class="chip ${homeFilter===k?'on':''}" data-f="${k}">${l} ${counts[k]}</button>`).join('')}
+            <input class="search" id="hq" placeholder="搜尋課堂名稱或代碼" value="${cvEsc(homeQuery)}">
+          </div></div>
+        <div class="sgrid">
+          ${homeFilter!=='arch' && !q ? `<a class="card newcard" href="#new"><div><span>＋</span>開新課堂<div class="hint">從範本或上一堂課的題組開始</div></div></a>` : ''}
+          ${shown.map(s=>{ const st = status(s);
+            return `<div class="card scard">
+              <div class="st"><div class="t">${cvEsc(s.title)}</div>${s.mine===false?`<span class="owner" title="這堂課的老師">${cvEsc(s.owner||'（無擁有者）')}</span>`:''}<span class="pill ${st}">${{live:'進行中',end:'已結束',arch:'已封存'}[st]}</span></div>
+              <div class="meta"><span class="codebadge">${cvEsc(s.code)}</span><span>${cvEsc(day(s.created_at))}</span><span>最後活動 ${cvEsc(dt(s.last_at))}</span></div>
+              <div class="meta"><span>學生 <b>${s.members}</b> 人</span><span>${s.questions} 題${st==='live'?`，目前第 ${s.round} 題`:''}</span><span>作答 <b>${s.answers}</b> 筆</span></div>
+              <div class="acts">
+                <a class="btn ${st==='live'?'dark':''} sm" href="#c=${s.code}">${st==='live'?'進入主控台':'打開主控台'}</a>
+                <a class="btn sm" href="#c=${s.code}&view=review">回顧與匯出</a>
+                <details class="menu" style="margin-left:auto"><summary class="btn ghost sm">更多 ▾</summary><div class="mlist">
+                  <button data-act="screen" data-c="${s.code}">開投影畫面</button>
+                  <button data-act="pv" data-c="${s.code}">以學生視角預覽</button>
+                  <a href="#new&from=${s.code}">複製題組，開新課堂</a>
+                  <hr>
+                  ${s.ended_at ? `<button data-act="reopen" data-c="${s.code}">重新開啟課堂</button>` : `<button data-act="end" data-c="${s.code}">結束課堂</button>`}
+                  ${s.archived ? `<button data-act="unarch" data-c="${s.code}">取消封存</button><button class="red" data-act="del" data-c="${s.code}">永久刪除…</button>` : `<button data-act="arch" data-c="${s.code}">封存</button>`}
+                </div></details>
+              </div></div>`; }).join('')}
+        </div>
+        ${!shown.length ? `<div class="empty" style="margin-top:20px">${q ? '找不到符合的課堂。' : homeFilter==='arch' ? '沒有封存的課堂。' : homeFilter==='active' ? '' : '這一類目前沒有課堂。'}</div>` : ''}`;
+      bindNav();
+      document.querySelectorAll('[data-f]').forEach(b=> b.onclick = ()=>{ homeFilter = b.dataset.f; store.set('cv_home_filter', homeFilter); draw(); });
+      document.querySelectorAll('[data-scope]').forEach(b=> b.onclick = ()=>{ homeScope = b.dataset.scope; store.set('cv_home_scope', homeScope); renderHome(); });
+      const hq = document.getElementById('hq'); hq.oninput = ()=>{ homeQuery = hq.value; const pos = hq.selectionStart; draw(); const n = document.getElementById('hq'); n.focus(); n.setSelectionRange(pos,pos); };
+      document.querySelectorAll('[data-act]').forEach(b=> b.onclick = async ()=>{
+        const c = b.dataset.c, a = b.dataset.act; b.closest('details').open = false;
+        const key = { p_code:c, p_key:TOKEN };
+        try{
+          if(a==='screen'){ openScreen(c); return; }
+          if(a==='pv'){ openPreview(c); return; }
+          if(a==='end'){ if(!confirm('結束這堂課？學生將不能再加入或作答，之後可以重新開啟。')) return; await cvRpc('cv_admin_end', { ...key, p_ended:true }); toast('課堂已結束'); }
+          if(a==='reopen'){ await cvRpc('cv_admin_end', { ...key, p_ended:false }); toast('已重新開啟，記得在主控台開放作答'); }
+          if(a==='arch'){ await cvRpc('cv_admin_archive', { ...key, p_archived:true }); toast('已封存（課堂也會一併結束）'); }
+          if(a==='unarch'){ await cvRpc('cv_admin_archive', { ...key, p_archived:false }); toast('已取消封存'); }
+          if(a==='del'){
+            const v = await ask({ title:'永久刪除課堂', danger:true, ok:'永久刪除',
+              text:`這堂課的題組、所有學生作答與抽點紀錄都會刪除，<b>無法復原</b>。建議先到「回顧與匯出」下載備份。<br>確定要刪除，請輸入課堂代碼 <b>${cvEsc(c)}</b>。`,
+              fields:[{ id:'code', label:'課堂代碼', placeholder:c }] });
+            if(!v) return;
+            await tcall('cv_t_delete_session', { p_code:c, p_confirm:v.code }); toast('已刪除');
+          }
+          renderHome();
+        }catch(e){ toast('操作失敗：'+errText(e.message)); }
+      });
+    };
+    draw();
+  }
+  function openScreen(code, key){
+    const url = location.pathname + '#c=' + code + '&view=screen' + (key && key!==TOKEN ? '&k='+encodeURIComponent(key) : '');
+    const w = window.open(url, 'cv-screen-' + code);
+    if(!w) toast('瀏覽器擋下了新視窗，請允許彈出視窗');
+  }
+
+  // ---------- 題組編輯器（開課、範本、上課中共用） ----------
+  function optsToText(opts){ return (opts||[]).map(o=>[o.key,o.label,o.desc].filter((x,i)=>i<2||x).join('｜')).join('\n'); }
+  function textToOpts(t){ return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{ const [k,label,desc]=l.split(/[｜|]/).map(s=>(s||'').trim()); return { key:(k||'').toUpperCase().slice(0,3), label:label||k, desc:desc||'' }; }); }
+  function mountEditor(root, qsIn, opt){
+    opt = opt || {};
+    let uid = 0;
+    let qs = clone(qsIn).map(q=>Object.assign(q, { _u: ++uid }));
+    qs.forEach(q=>{ if(q.compare_to){ const t = qs[q.compare_to-1]; q._cmp = t ? t._u : null; } delete q.compare_to; });
+    const openSet = new Set(qs.length <= 2 ? qs.map(q=>q._u) : []);
+    let active = qs.length ? qs[0]._u : null;
+    root.innerHTML = `<div class="ed-tools"><div><b>題組</b>　<span class="hint" id="edCount"></span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="edOpen">全部展開</button><button class="btn sm" id="edClose">全部收合</button></div></div>
+      <div class="hint">拖曳左邊的 ⠿ 可以調整順序；點題目列可以展開編輯。右邊是學生手機上看到的樣子。</div>
+      <div class="ed-grid"><div class="ed-list"></div>
+        <aside class="ed-pv"><button class="btn pvclose" type="button">關閉預覽</button><div class="pvcap" id="pvcap">學生手機預覽</div>
+          <div class="phone"><iframe title="學生手機預覽" src="index.html?preview=1"></iframe></div></aside></div>`;
+    const list = root.querySelector('.ed-list');
+    const iframe = root.querySelector('iframe');
+    const fieldsOf = el => { const f = n => { const x = el.querySelector(`[data-f="${n}"]`); return x ? x.value : ''; }; return f; };
+    function readAll(){
+      qs = [...list.querySelectorAll('.qe')].map(el=>{
+        const f = fieldsOf(el), kind = f('kind');
+        const o = { _u:+el.dataset.u, kind, title:f('title').trim(), prompt:f('prompt').trim(), options: NOOPT(kind) ? [] : textToOpts(f('options')),
+          roles:f('roles').split('\n').map(s=>s.trim()).filter(Boolean), _cmp: f('compare_to') ? +f('compare_to') : null };
+        if(kind==='matrix') o.rows = textToOpts(f('rows'));
+        if(kind==='number'){ o.unit = f('unit').trim(); o.answer = f('answer').trim()==='' ? null : f('answer').trim(); o.answer_text = f('answer_text').trim(); }
+        if(kind==='note'){ o.body = f('body'); const cb = el.querySelector('[data-f="comments"]'); o.settings = { comments: !!(cb && cb.checked) }; }
+        if(kind==='cloud'){ o.settings = { max_words: +f('max_words') || 3 }; }
+        return o;
+      });
+    }
+    function output(){
+      readAll();
+      return qs.map((q,i)=>{ const o = Object.assign({}, q); delete o._u; delete o._cmp;
+        if(q.kind==='vote' && q._cmp){ const j = qs.findIndex(x=>x._u===q._cmp); if(j>=0 && j<i) o.compare_to = j+1; }
+        return o; });
+    }
+    function cardHtml(q, i){
+      const kind = q.kind || 'vote';
+      return `<div class="qe ${openSet.has(q._u)?'open':''} ${active===q._u?'active':''}" data-u="${q._u}">
+        <div class="qh"><span class="grip" title="拖曳排序" aria-hidden="true">⠿</span><span class="qn">第 ${i+1} 題</span><span class="kb k-${kind}">${KSHORT[kind]}</span>
+          <span class="qt ${q.title?'':'blank'}">${cvEsc(q.title || '（還沒填題目）')}</span>
+          <span class="qbtns"><button type="button" data-a="pv" title="預覽學生畫面">預覽</button><button type="button" class="opt" data-a="dup" title="複製這一題">複製</button>
+            <button type="button" data-a="up" ${i===0?'disabled':''} title="上移">↑</button><button type="button" data-a="down" ${i===qs.length-1?'disabled':''} title="下移">↓</button>
+            <button type="button" class="rm" data-a="rm" title="刪除">刪除</button><button type="button" data-a="tg" aria-label="展開或收合"><span class="chev">▾</span></button></span></div>
+        <div class="qb">
+          <div class="row">
+            <div><label>題型 ${help('kinds','六種題型')}</label><select data-f="kind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${kind===k?'selected':''}>${v}</option>`).join('')}</select></div>
+            ${kind==='vote' ? `<div><label>和哪一題對照票數移動</label><select data-f="compare_to"><option value="">不對照</option>
+              ${qs.slice(0,i).map((p,j)=> (p.kind||'vote')==='vote' ? `<option value="${p._u}" ${q._cmp===p._u?'selected':''}>第 ${j+1} 題：${cvEsc((p.title||'').slice(0,24))}</option>` : '').join('')}</select></div>` : '<div></div>'}
+          </div>
+          <label>題目</label><input data-f="title" value="${cvEsc(q.title||'')}" maxlength="120">
+          <label>補充說明（選填，學生手機上會顯示）</label><input data-f="prompt" value="${cvEsc(q.prompt||'')}" maxlength="300">
+          ${kind==='matrix' ? `<label>列（每行一個：代號｜名稱｜說明）</label><textarea data-f="rows">${cvEsc(optsToText(q.rows))}</textarea>` : ''}
+          ${kind==='note' ? `<div class="mdhead"><label style="margin:0">講義內容（Markdown）</label><span><button type="button" class="btn sm" data-a2="mdfile">匯入 .md 檔</button><input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" data-a2="mdinput" hidden></span></div>
+            <textarea data-f="body" class="mdsrc" placeholder="# 標題&#10;&#10;- 重點一&#10;- 重點二&#10;&#10;**粗體**、[連結](https://…)、表格與圖片網址都可以">${cvEsc(q.body||'')}</textarea>
+            <label class="cbx"><input type="checkbox" data-f="comments" ${q.settings && q.settings.comments ? 'checked' : ''}> 開放學生在講義下方留言</label>` : ''}
+          ${kind==='cloud' ? `<div class="row"><div><label>每人最多寫幾個關鍵字</label><select data-f="max_words">${[1,2,3,4,5].map(n=>`<option value="${n}" ${((q.settings&&q.settings.max_words)||3)===n?'selected':''}>${n} 個</option>`).join('')}</select></div><div></div></div>` : ''}
+          ${kind==='number' ? `<div class="row3">
+            <div><label>單位</label><input data-f="unit" value="${cvEsc(q.unit||'')}" maxlength="20" placeholder="例如：夜、人、萬歐元"></div>
+            <div><label>答案（數字，可留空）</label><input data-f="answer" value="${q.answer!=null?cvEsc(q.answer):''}" inputmode="decimal"></div>
+            <div><label>公布時顯示的文字（選填）</label><input data-f="answer_text" value="${cvEsc(q.answer_text||'')}" maxlength="80" placeholder="例如：70–80 人"></div></div>` : ''}
+          <div class="row">
+            ${NOOPT(kind) ? '' : `<div><label>${{camps:'陣營',matrix:'欄（每一列共用的選項）'}[kind]||'選項'}（每行一個：代號｜名稱｜說明）</label><textarea data-f="options">${cvEsc(optsToText(q.options))}</textarea></div>`}
+            <div><label>抽點角色（每行一個）${kind==='note'?'：從留言的同學抽':kind==='cloud'?'：從寫關鍵字的同學抽':''}</label><textarea data-f="roles">${cvEsc((q.roles||[]).join('\n'))}</textarea></div>
+          </div>
+        </div></div>`;
+    }
+    let pvReady = false, pvTimer = null;
+    function sendPreview(){
+      if(!pvReady || !iframe.contentWindow) return;
+      readAll();
+      const i = Math.max(0, qs.findIndex(q=>q._u===active)); const q = qs[i]; if(!q) return;
+      const question = { seq:i+1, kind:q.kind, title:q.title || '（還沒填題目）', prompt:q.prompt || null, options:q.options || [], rows:q.rows || null, unit:q.unit || null, body:q.body || null, settings:q.settings || null, roles:q.roles, revealed:false };
+      iframe.contentWindow.postMessage({ type:'cv-preview', title: (opt.title ? opt.title() : '') || '課堂互動', round:i+1, total:qs.length, question }, location.origin);
+      const cap = root.querySelector('#pvcap'); if(cap) cap.textContent = `學生手機預覽：第 ${i+1} 題`;
+    }
+    const schedulePreview = ()=>{ clearTimeout(pvTimer); pvTimer = setTimeout(sendPreview, 250); };
+    const onMsg = e=>{ if(e.source===iframe.contentWindow && e.data && e.data.type==='cv-preview-ready'){ pvReady = true; sendPreview(); } };
+    window.addEventListener('message', onMsg);
+    iframe.addEventListener('load', ()=>{ pvReady = true; setTimeout(sendPreview, 50); });
+
+    function draw(){
+      list.innerHTML = qs.map(cardHtml).join('') + `<button class="btn" type="button" id="addQ" style="margin-top:12px">＋ 新增一題</button>`;
+      root.querySelector('#edCount').textContent = `共 ${qs.length} 題`;
+      list.querySelectorAll('.qe').forEach(el=>{
+        const u = +el.dataset.u;
+        const idx = ()=> qs.findIndex(q=>q._u===u);
+        el.querySelector('.qh').onclick = e=>{
+          const b = e.target.closest('button'); readAll();
+          const setActive = ()=>{ active = u; list.querySelectorAll('.qe').forEach(x=>x.classList.toggle('active', +x.dataset.u===u)); };
+          if(!b){ if(e.target.closest('.grip')) return; openSet.has(u) ? openSet.delete(u) : openSet.add(u); setActive(); el.classList.toggle('open'); schedulePreview(); return; }
+          const a = b.dataset.a, i = idx();
+          if(a==='tg'){ openSet.has(u) ? openSet.delete(u) : openSet.add(u); el.classList.toggle('open'); setActive(); schedulePreview(); return; }
+          if(a==='pv'){ setActive(); sendPreview(); root.classList.add('pv-open'); return; }
+          if(a==='dup'){ const c = Object.assign(clone(qs[i]), { _u: ++uid }); qs.splice(i+1, 0, c); openSet.add(c._u); active = c._u; }
+          if(a==='up' && i>0){ [qs[i-1], qs[i]] = [qs[i], qs[i-1]]; }
+          if(a==='down' && i<qs.length-1){ [qs[i+1], qs[i]] = [qs[i], qs[i+1]]; }
+          if(a==='rm'){ if(qs.length<=1){ toast('至少要留一題'); return; } if(qs[i].title && !confirm(`刪除第 ${i+1} 題「${qs[i].title}」？`)) return; qs.splice(i,1); if(active===u) active = (qs[Math.min(i, qs.length-1)]||{})._u; }
+          fixCompare(); draw();
+        };
+        el.addEventListener('focusin', ()=>{ if(active!==u){ active = u; list.querySelectorAll('.qe').forEach(x=>x.classList.toggle('active', +x.dataset.u===u)); schedulePreview(); } });
+        el.addEventListener('input', e=>{
+          if(e.target.dataset.f==='title'){ const t = el.querySelector('.qt'); t.textContent = e.target.value || '（還沒填題目）'; t.classList.toggle('blank', !e.target.value); }
+          schedulePreview();
+        });
+        el.querySelector('[data-f="kind"]').onchange = ()=>{ const before = (qs[idx()]||{}).kind; readAll(); const x = qs[idx()];
+          if(x.kind==='note' && before!=='note'){ x.settings = { comments:true }; }
+          if(x.kind==='matrix' && !(x.rows||[]).length){ x.rows = [{key:'1',label:'第一列'},{key:'2',label:'第二列'}]; }
+          if(x.kind==='cloud'){ x.settings = { max_words:3 }; }
+          if(!NOOPT(x.kind) && !(x.options||[]).length){ x.options = [{key:'A',label:'支持'},{key:'B',label:'反對'}]; }
+          draw(); };
+        const mdBtn = el.querySelector('[data-a2="mdfile"]');
+        if(mdBtn){ const fi = el.querySelector('[data-a2="mdinput"]'); mdBtn.onclick = ()=> fi.click();
+          fi.onchange = async ()=>{ const file = fi.files && fi.files[0]; if(!file) return;
+            if(file.size > 200000){ toast('檔案太大（講義最多約 3 萬字）'); fi.value=''; return; }
+            const text = await file.text(); const ta = el.querySelector('[data-f="body"]');
+            if(ta.value.trim() && !confirm('用這個檔案取代目前的講義內容？')){ fi.value=''; return; }
+            ta.value = text; const t = el.querySelector('[data-f="title"]');
+            if(!t.value.trim()){ const h = /^#\s+(.+)$/m.exec(text); t.value = (h ? h[1] : file.name.replace(/\.[^.]+$/,'')).trim().slice(0,120); t.dispatchEvent(new Event('input', { bubbles:true })); }
+            fi.value=''; schedulePreview(); toast('已匯入 ' + file.name); }; }
+        // 拖曳排序（按住 ⠿）
+        const grip = el.querySelector('.grip');
+        grip.onmousedown = grip.ontouchstart = ()=>{ el.draggable = true; };
+        el.ondragstart = e=>{ readAll(); el.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', String(u)); };
+        el.ondragend = ()=>{ el.draggable = false; el.classList.remove('dragging'); list.querySelectorAll('.drop-before,.drop-after').forEach(x=>x.classList.remove('drop-before','drop-after')); };
+        el.ondragover = e=>{ e.preventDefault(); const r = el.getBoundingClientRect(); const after = e.clientY > r.top + r.height/2;
+          list.querySelectorAll('.drop-before,.drop-after').forEach(x=>x.classList.remove('drop-before','drop-after')); el.classList.add(after?'drop-after':'drop-before'); };
+        el.ondrop = e=>{ e.preventDefault(); const from = +e.dataTransfer.getData('text/plain'); if(!from || from===u) { el.ondragend(); return; }
+          const r = el.getBoundingClientRect(); const after = e.clientY > r.top + r.height/2;
+          readAll(); const fi = qs.findIndex(q=>q._u===from); const item = qs.splice(fi,1)[0];
+          let ti = qs.findIndex(q=>q._u===u) + (after?1:0); qs.splice(ti, 0, item); fixCompare(); draw(); };
+      });
+      root.querySelector('#addQ').onclick = ()=>{ readAll(); const n = Object.assign(BLANK_Q(), { _u: ++uid }); qs.push(n); openSet.add(n._u); active = n._u; draw();
+        const el = list.querySelector(`.qe[data-u="${n._u}"]`); el.scrollIntoView({ behavior:'smooth', block:'center' }); setTimeout(()=>el.querySelector('[data-f="title"]').focus(), 300); };
+      schedulePreview();
+    }
+    const fixCompare = ()=>{ qs.forEach((q,i)=>{ if(q._cmp){ const j = qs.findIndex(x=>x._u===q._cmp); if(j<0 || j>=i || (qs[j].kind||'vote')!=='vote') q._cmp = null; } }); };
+    root.querySelector('#edOpen').onclick = ()=>{ readAll(); qs.forEach(q=>openSet.add(q._u)); draw(); };
+    root.querySelector('#edClose').onclick = ()=>{ readAll(); openSet.clear(); draw(); };
+    root.querySelector('.pvclose').onclick = ()=> root.classList.remove('pv-open');
+    draw();
+    return { read: output, destroy: ()=> window.removeEventListener('message', onMsg), preview: schedulePreview };
+  }
+
+  // ---------- 範本 ----------
+  const BUILTIN = { id:'builtin', builtin:true, name:'範例｜新產品定價工作坊（內建）', title: PRESET.title, questions: PRESET.questions };
+  async function loadTemplates(){ try{ return await tcall('cv_t_templates', {}); }catch(e){ if(e.message!=='unauthorized') toast('範本讀取失敗：'+errText(e.message)); return []; } }
+  function kindsHtml(qs){ const c = {}; (qs||[]).forEach(q=>{ const k=q.kind||'vote'; c[k]=(c[k]||0)+1; }); return `<span class="kinds">${Object.entries(c).map(([k,n])=>`<span class="kb k-${k}">${KSHORT[k]} ${n}</span>`).join('')}</span>`; }
+  function templateFile(t){ return JSON.stringify({ format:'classvote-template', version:1, name:t.name, title:t.title||'', questions: plainQuestions(t.questions) }, null, 2); }
+  function parseImport(text){
+    let d; try{ d = JSON.parse(text); }catch(e){ throw new Error('檔案不是有效的 JSON'); }
+    if(Array.isArray(d)) d = { questions:d };
+    const qs = d.questions || (d.session && d.session.questions);
+    if(!Array.isArray(qs) || !qs.length) throw new Error('檔案裡找不到題組');
+    return { name: d.name || d.title || (d.session && d.session.title) || '匯入的題組', title: d.title || (d.session && d.session.title) || '', questions: plainQuestions(qs) };
+  }
+  async function saveAsTemplate(title, questions, suggestName){
+    const v = await ask({ title:'另存為題組範本', text:'之後開新課堂時可以直接選這個範本。', ok:'儲存範本',
+      fields:[{ id:'name', label:'範本名稱', value: suggestName || title || '' }] });
+    if(!v) return null;
+    try{ const r = await tcall('cv_t_template_save', { p_id:null, p_name:v.name, p_title:title, p_questions:questions }); toast('已存成範本'); return r.id; }
+    catch(e){ toast('無法儲存：'+errText(e.message)); return null; }
+  }
+
+  async function renderTemplates(){
+    document.title = '題組範本｜課堂互動';
+    $app.className = 'wrap';
+    $app.innerHTML = navHtml('tpl') + `<div class="empty" style="padding:40px;text-align:center">載入中…</div>`; bindNav();
+    const g = GEN;
+    const list = await loadTemplates();
+    if(!TOKEN || g!==GEN) return;
+    const all = [BUILTIN, ...list];
+    $app.innerHTML = navHtml('tpl') + `
+      <div class="hbar"><h1>題組範本${help('templates','題組範本與分享')}</h1><div class="filters"><button class="btn" id="imp">匯入範本檔…</button>${help('ai-prompt','請 AI 幫你設計題組')}<a class="btn dark" href="#tpl=new">＋ 新範本</a></div></div>
+      <div class="hint" style="margin:-6px 0 14px">把設計好的整堂課題組存成範本，開新課堂時一鍵套用。在「更多」選「分享給所有老師」，其他老師就能用它開課或複製一份，但改不到你的原稿。</div>
+      ${[['mine','我的範本', all.filter(t=>t.builtin || t.mine!==false)], ['shared','其他老師分享的範本', all.filter(t=>!t.builtin && t.mine===false)]].filter(([k,,a])=>k==='mine'||a.length).map(([k,label,arr])=>`<div class="tgroup">${label}</div>
+      <div class="tgrid">${arr.map(t=>`<div class="card scard">
+        <div class="st"><div class="t">${cvEsc(t.name)}</div>${t.builtin?'<span class="pill end">內建</span>':t.mine===false?`<span class="owner">${cvEsc(t.owner||'')}</span>`:t.shared?'<span class="pill live">已分享</span>':''}</div>
+        <div class="meta">${t.questions.length} 題　${kindsHtml(t.questions)}</div>
+        ${t.title ? `<div class="meta">課堂名稱：${cvEsc(t.title)}</div>` : ''}
+        ${t.updated_at ? `<div class="meta">更新於 ${cvEsc(dt(t.updated_at, true))}</div>` : ''}
+        <div class="acts">
+          <a class="btn dark sm" href="#new&tpl=${t.id}">用這個開課</a>
+          ${t.builtin || t.mine===false ? `<button class="btn sm" data-t="copy" data-id="${t.id}">複製成我的範本</button>` : `<a class="btn sm" href="#tpl=${t.id}">編輯</a>`}
+          <details class="menu" style="margin-left:auto"><summary class="btn ghost sm">更多 ▾</summary><div class="mlist">
+            <button data-t="export" data-id="${t.id}">匯出成檔案</button>
+            ${t.builtin || t.mine===false ? '' : `<button data-t="share" data-id="${t.id}">${t.shared?'取消分享':'分享給所有老師'}</button><button data-t="copy" data-id="${t.id}">建立副本</button><hr><button class="red" data-t="del" data-id="${t.id}">刪除範本</button>`}
+          </div></details></div></div>`).join('')}</div>`).join('')}`;
+    bindNav();
+    const byId = id => all.find(t=>t.id===id);
+    document.getElementById('imp').onclick = async ()=>{
+      const text = await pickFile('.json,application/json'); if(text==null) return;
+      try{ const t = parseImport(text); await tcall('cv_t_template_save', { p_id:null, p_name:t.name, p_title:t.title, p_questions:t.questions }); toast('已匯入「'+t.name+'」'); renderTemplates(); }
+      catch(e){ toast('無法匯入：'+errText(e.message)); }
+    };
+    document.querySelectorAll('[data-t]').forEach(b=> b.onclick = async ()=>{
+      const t = byId(b.dataset.id), a = b.dataset.t; const d = b.closest('details'); if(d) d.open = false;
+      try{
+        if(a==='export') download(safeName(t.name) + '.classvote.json', templateFile(t), 'application/json');
+        if(a==='copy'){ await tcall('cv_t_template_save', { p_id:null, p_name: t.builtin ? '範例｜新產品定價工作坊' : t.mine===false ? t.name : t.name + '（副本）', p_title:t.title, p_questions: plainQuestions(t.questions) }); toast(t.mine===false ? '已複製成你的範本，可以自由修改' : '已建立'); renderTemplates(); }
+        if(a==='share'){ await tcall('cv_t_template_share', { p_id:t.id, p_shared:!t.shared }); toast(t.shared ? '已取消分享' : '已分享給所有老師'); renderTemplates(); }
+        if(a==='del'){ if(!confirm(`刪除範本「${t.name}」？已經用它開的課堂不受影響。`)) return; await tcall('cv_t_template_delete', { p_id:t.id }); toast('已刪除'); renderTemplates(); }
+      }catch(e){ toast('操作失敗：'+errText(e.message)); }
+    });
+  }
+
+  let editorRef = null;
+  async function renderTemplateEdit(id){
+    document.title = '編輯範本｜課堂互動';
+    $app.className = 'wrap';
+    let t = { id:null, name:'', title:'', questions:[BLANK_Q()] };
+    const g = GEN;
+    if(id && id!=='new'){ const list = await loadTemplates(); if(g!==GEN) return; const f = list.find(x=>x.id===id); if(!f){ toast('找不到這個範本'); location.hash='templates'; return; } if(f.mine===false){ toast('這是其他老師分享的範本，請先複製成你的範本再修改'); location.hash='templates'; return; } t = f; }
+    $app.innerHTML = navHtml('tpl') + `
+      <div class="hbar"><h1>${t.id?'編輯範本':'新範本'}</h1><a class="btn ghost" href="#templates">← 回範本列表</a></div>
+      <div class="card"><div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label for="tn" style="margin-top:0">範本名稱（只有老師看得到）</label><input id="tn" value="${cvEsc(t.name)}" maxlength="80" placeholder="例如：行銷管理｜期中工作坊"></div>
+        <div><label for="tt" style="margin-top:0">預設的課堂名稱（學生手機上會看到）</label><input id="tt" value="${cvEsc(t.title||'')}" maxlength="80"></div></div></div>
+      <div id="deck"></div>
+      <div class="sticky"><span class="err" id="terr"></span><a class="btn ghost" href="#templates">取消</a><button class="btn dark lg" id="tsave">儲存範本</button></div>`;
+    bindNav();
+    editorRef = mountEditor(document.getElementById('deck'), t.questions, { title: ()=> document.getElementById('tt').value });
+    document.getElementById('tsave').onclick = async ()=>{
+      try{ await tcall('cv_t_template_save', { p_id:t.id, p_name:document.getElementById('tn').value, p_title:document.getElementById('tt').value, p_questions:editorRef.read() });
+        toast('範本已儲存'); location.hash = 'templates'; }
+      catch(e){ document.getElementById('terr').textContent = '無法儲存：' + errText(e.message); }
+    };
+  }
+
+  // ---------- 學生名單 ----------
+  const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+  const libs = {};
+  function loadScript(src){
+    return libs[src] || (libs[src] = new Promise((res, rej)=>{ const s = document.createElement('script'); s.src = src; s.onload = res;
+      s.onerror = ()=>{ delete libs[src]; s.remove(); rej(new Error('lib_failed')); }; document.head.appendChild(s); }));
+  }
+  function readFile(f, buf){ return new Promise((res,rej)=>{ const r = new FileReader(); r.onload = ()=>res(r.result); r.onerror = ()=>rej(new Error('read_failed')); if(buf) r.readAsArrayBuffer(f); else r.readAsText(f); }); }
+  function pickFileObj(accept){ return new Promise(res=>{ const i=document.createElement('input'); i.type='file'; i.accept=accept||''; i.onchange=()=>res(i.files[0]||null); i.click(); }); }
+  const NAME_RE = /姓名|名字|學員|學生|name/i, GROUP_RE = /組|家別|隊|group|team/i, SKIP_RE = /^(序號|編號|項次|no\.?|#|編碼)$/i;
+  const natural = new Intl.Collator('zh-Hant-TW', { numeric:true });
+
+  // 文字表格（CSV、TSV、從 Excel 或 PDF 複製貼上）→ 二維陣列
+  function parseCsv(text){
+    const rows = []; let row = [], cell = '', q = false;
+    for(let i=0;i<text.length;i++){
+      const c = text[i];
+      if(q){ if(c==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q = false; } else cell += c; }
+      else if(c==='"') q = true;
+      else if(c===','){ row.push(cell); cell=''; }
+      else if(c==='\n'){ row.push(cell); rows.push(row); row=[]; cell=''; }
+      else cell += c;
+    }
+    row.push(cell); rows.push(row);
+    return rows;
+  }
+  function textToGrid(text){
+    text = String(text||'').replace(/^﻿/,'').replace(/\r\n?/g,'\n');
+    const lines = text.split('\n'), filled = lines.filter(l=>l.trim());
+    if(filled.some(l=>l.includes('\t'))) return lines.map(l=>l.split('\t'));
+    if(filled.filter(l=>l.includes(',')).length >= Math.max(1, filled.length/2)) return parseCsv(text);
+    return lines.map(l=> l.trim().split(/\s{2,}|　+/));     // 兩個以上空白當分欄；都沒有就是一行一個名字
+  }
+  async function xlsxToGrid(buf){
+    await loadScript(CDN + 'xlsx/0.18.5/xlsx.full.min.js');
+    const wb = XLSX.read(buf, { type:'array' });
+    let best = [];
+    wb.SheetNames.forEach(n=>{ const g = XLSX.utils.sheet_to_json(wb.Sheets[n], { header:1, raw:false, defval:'' }); if(g.length > best.length) best = g; });
+    return best;
+  }
+  // PDF：讀出每段文字的位置，依高度排成列、依標題列的左右位置切欄
+  async function pdfToGrid(buf){
+    const base = CDN + 'pdf.js/3.11.174/';
+    await loadScript(base + 'pdf.min.js');
+    const lib = window.pdfjsLib;
+    lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+    const doc = await lib.getDocument({ data: new Uint8Array(buf), cMapUrl: base + 'cmaps/', cMapPacked: true }).promise;
+    const lines = [];
+    for(let n=1; n<=doc.numPages; n++){
+      const tc = await (await doc.getPage(n)).getTextContent();
+      const items = tc.items.filter(i=>i.str && i.str.trim()).map(i=>({ s:i.str.trim(), x:i.transform[4], y:i.transform[5], w:i.width||0 }));
+      items.sort((a,b)=> b.y-a.y || a.x-b.x);
+      items.forEach(it=>{ const L = lines[lines.length-1]; if(L && L.page===n && Math.abs(L.y-it.y) <= 3) L.items.push(it); else lines.push({ page:n, y:it.y, items:[it] }); });
+    }
+    if(!lines.length) throw new Error('pdf_no_text');
+    lines.forEach(L=> L.items.sort((a,b)=>a.x-b.x));
+    let starts;
+    const head = lines.find(L=> L.items.length > 1 && L.items.some(i=> i.s.length <= 12 && NAME_RE.test(i.s)));
+    if(head) starts = head.items.map(i=>i.x);
+    else {
+      const xs = []; lines.forEach(L=>L.items.forEach(i=>xs.push(i.x))); xs.sort((a,b)=>a-b);
+      const cl = []; xs.forEach(x=>{ const c = cl[cl.length-1]; if(c && x - c.max <= 6){ c.max = x; c.n++; } else cl.push({ min:x, max:x, n:1 }); });
+      starts = cl.filter(c=> c.n >= lines.length*0.3).map(c=>c.min);
+      if(!starts.length) starts = [xs[0]];
+    }
+    const colOf = x=>{ let k = 0; starts.forEach((s,j)=>{ if(x >= s - 4) k = j; }); return k; };
+    const glue = (a,b)=> a ? a + (/[A-Za-z0-9.]$/.test(a) && /^[A-Za-z0-9]/.test(b) ? ' ' : '') + b : b;
+    return lines.map(L=>{
+      const row = starts.map(()=> '');
+      L.items.forEach(it=>{
+        const k = colOf(it.x);
+        // 同一段文字橫跨兩欄又中間有空白（例如「公司 職稱」黏在一起），在空白處拆開
+        if(k < starts.length-1 && it.w && it.x + it.w > starts[k+1] + 4 && /\s/.test(it.s)){
+          const toks = it.s.split(/(\s+)/); let pos = 0;
+          toks.forEach(t=>{ if(t.trim()){ const kk = colOf(it.x + it.w * pos / it.s.length); row[kk] = glue(row[kk], t); } pos += t.length; });
+        } else row[k] = glue(row[k], it.s);
+      });
+      return row;
+    });
+  }
+  async function fileToGrid(f){
+    const n = (f.name||'').toLowerCase();
+    if(/\.pdf$/.test(n) || f.type==='application/pdf') return pdfToGrid(await readFile(f, true));
+    if(/\.(xlsx|xlsm|xls|ods|numbers)$/.test(n)) return xlsxToGrid(await readFile(f, true));
+    return textToGrid(await readFile(f));
+  }
+  // 找標題列、判斷每一欄的用途
+  function analyzeGrid(grid){
+    grid = (grid||[]).map(r=> (r||[]).map(c=> String(c==null?'':c).replace(/\s+/g,' ').trim())).filter(r=> r.some(Boolean));
+    if(!grid.length) throw new Error('grid_empty');
+    const width = Math.max(...grid.map(r=>r.length));
+    grid = grid.map(r=>{ r = r.slice(); while(r.length<width) r.push(''); return r; });
+    const hi = grid.slice(0, 15).findIndex(r=> r.filter(Boolean).length >= 1 && r.some(c=> c.length <= 12 && NAME_RE.test(c)) && (r.filter(Boolean).length > 1 || width === 1));
+    const header = hi >= 0 ? grid[hi] : grid[0].map(()=> '');
+    const hk = header.join('|');
+    const body = (hi >= 0 ? grid.slice(hi+1) : grid).filter(r=> r.join('|') !== hk);
+    const cols = header.map((h,i)=>({ i, h: h || (width === 1 ? '姓名' : `第 ${i+1} 欄`) })).filter(c=> header[c.i] || body.some(r=>r[c.i]));
+    let nameCol = cols.find(c=>/姓名/.test(c.h)) || cols.find(c=> NAME_RE.test(c.h) && !/編號|代號|id|學號/i.test(c.h));
+    if(!nameCol){
+      const score = c=> body.filter(r=> /^[一-鿿]{2,4}$/.test(r[c.i]) || /^[A-Za-z][A-Za-z .'-]{1,30}$/.test(r[c.i])).length;
+      nameCol = cols.slice().sort((a,b)=> score(b)-score(a))[0];
+    }
+    const groupCol = cols.find(c=> c!==nameCol && GROUP_RE.test(c.h) && !/班別|班級/.test(c.h));
+    cols.forEach(c=>{
+      const vals = body.map(r=>r[c.i]).filter(Boolean);
+      c.same = vals.length > 1 && new Set(vals).size === 1;
+      c.role = c===nameCol ? 'name' : c===groupCol ? 'group' : (SKIP_RE.test(c.h) || c.same || !vals.length) ? 'skip' : 'info';
+    });
+    const title = hi > 0 ? grid.slice(0, hi).map(r=> r.filter(Boolean).join(' ')).find(Boolean) || '' : '';
+    return { cols, body, title };
+  }
+  function analysisToPeople(an){
+    const nameC = an.cols.find(c=>c.role==='name'), groupC = an.cols.find(c=>c.role==='group');
+    const infos = an.cols.filter(c=>c.role==='info');
+    return { group_label: groupC ? groupC.h : '', columns: infos.map(c=>c.h),
+      people: an.body.filter(r=> nameC && r[nameC.i]).map(r=>({ name: r[nameC.i], group: groupC ? r[groupC.i] : '', vals: infos.map(c=> r[c.i]) })) };
+  }
+  function rosterCsv(name, d){
+    const gl = d.group_label || '組別';
+    return csv([['姓名', gl, ...d.columns], ...d.people.map(p=>[p.name, p.group||'', ...d.columns.map(c=>(p.info||{})[c]||'')])]);
+  }
+  function groupList(people){ const g = [...new Set(people.map(p=>p.group||''))].filter(Boolean).sort((a,b)=>natural.compare(a,b)); if(g.length && people.some(p=>!p.group)) g.push(''); return g; }
+  function rosterSummary(d){
+    const g = groupList(d.people).filter(Boolean).length;
+    return `${d.people.length} 人${g ? `・${g} 個${cvEsc(d.group_label||'組別')}` : ''}`;
+  }
+  async function loadRosters(){ try{ return await tcall('cv_t_rosters', {}); }catch(e){ if(e.message!=='unauthorized' && e.status!==404) toast('名單讀取失敗：'+errText(e.message)); return []; } }
+
+  async function renderRosters(){
+    document.title = '學生名單｜課堂互動';
+    $app.className = 'wrap';
+    $app.innerHTML = navHtml('roster') + `<div class="empty" style="padding:40px;text-align:center">載入中…</div>`; bindNav();
+    const g = GEN;
+    const list = await loadRosters();
+    if(!TOKEN || g!==GEN) return;
+    $app.innerHTML = navHtml('roster') + `
+      <div class="hbar"><h1>學生名單${help('rosters','學生名單')}</h1><div class="filters"><a class="btn dark" href="#roster=new">＋ 匯入新名單</a></div></div>
+      <div class="hint" style="margin:-6px 0 14px">匯入班級名單後，開課時套用，學生掃碼就能直接點自己的名字進場。學生只看得到姓名和組別，公司、職稱等其他欄位只有老師看得到。</div>
+      ${list.length ? `<div class="tgrid">${list.map(r=>`<div class="card scard">
+        <div class="st"><div class="t">${cvEsc(r.name)}</div></div>
+        <div class="meta"><span><b>${r.data.people.length}</b> 人</span>${groupList(r.data.people).filter(Boolean).length ? `<span>${groupList(r.data.people).filter(Boolean).length} 個${cvEsc(r.data.group_label)}</span>` : ''}</div>
+        ${r.data.columns.length ? `<div class="meta">老師備註：${cvEsc(r.data.columns.join('、'))}</div>` : ''}
+        <div class="meta">更新於 ${cvEsc(dt(r.updated_at, true))}</div>
+        <div class="acts">
+          <a class="btn dark sm" href="#new&roster=${r.id}">用這份名單開課</a>
+          <a class="btn sm" href="#roster=${r.id}">編輯</a>
+          <details class="menu" style="margin-left:auto"><summary class="btn ghost sm">更多 ▾</summary><div class="mlist">
+            <button data-r="export" data-id="${r.id}">匯出 CSV</button>
+            <button data-r="copy" data-id="${r.id}">建立副本</button><hr>
+            <button class="red" data-r="del" data-id="${r.id}">刪除名單</button>
+          </div></details></div></div>`).join('')}</div>`
+      : `<div class="card rs-empty"><b>還沒有名單</b><div class="hint">可以上傳 Excel、CSV 或 PDF（由 Excel、Word 轉出的文字型 PDF），也可以直接貼上從表格複製的內容。</div><a class="btn dark" href="#roster=new" style="margin-top:12px">＋ 匯入第一份名單</a></div>`}`;
+    bindNav();
+    document.querySelectorAll('[data-r]').forEach(b=> b.onclick = async ()=>{
+      const r = list.find(x=>x.id===b.dataset.id), a = b.dataset.r; const d = b.closest('details'); if(d) d.open = false;
+      try{
+        if(a==='export') download(safeName(r.name) + '_名單.csv', rosterCsv(r.name, r.data));
+        if(a==='copy'){ await tcall('cv_t_roster_save', { p_id:null, p_name: r.name + '（副本）', p_data: r.data }); toast('已建立副本'); renderRosters(); }
+        if(a==='del'){ if(!confirm(`刪除名單「${r.name}」？已經套用這份名單的課堂不受影響。`)) return; await tcall('cv_t_roster_delete', { p_id:r.id }); toast('已刪除'); renderRosters(); }
+      }catch(e){ toast('操作失敗：'+errText(e.message)); }
+    });
+  }
+
+  async function renderRosterEdit(id){
+    document.title = '編輯名單｜課堂互動';
+    $app.className = 'wrap narrow';
+    const g = GEN;
+    // 編輯中的名單：columns 是老師備註欄名，people[].vals 依欄位順序
+    let R = { id:null, name:'', group_label:'', columns:[], people:[] };
+    if(id && id!=='new'){
+      const list = await loadRosters(); if(g!==GEN) return;
+      const f = list.find(x=>x.id===id); if(!f){ toast('找不到這份名單'); location.hash='rosters'; return; }
+      R = { id:f.id, name:f.name, group_label:f.data.group_label, columns:f.data.columns.slice(),
+        people: f.data.people.map(p=>({ id:p.id, name:p.name, group:p.group||'', vals: f.data.columns.map(c=>(p.info||{})[c]||'') })) };
+    }
+    let an = null, srcName = '', dirty = false;
+    $app.innerHTML = navHtml('roster') + `
+      <div class="hbar"><h1>${R.id?'編輯名單':'匯入新名單'}</h1><a class="btn ghost" href="#rosters">← 回名單列表</a></div>
+      <div class="card"><div class="field"><label for="rn" style="margin-top:0">名單名稱（只有老師看得到）</label><input id="rn" value="${cvEsc(R.name)}" maxlength="80" placeholder="例如：私塾 26 期 1 班"></div></div>
+      <div class="card" style="margin-top:14px" id="imp">
+        <h2>${R.id?'重新匯入或追加':'匯入'}</h2>
+        <div class="rs-drop" id="drop">
+          <div><b>把檔案拖到這裡</b>，或 <button class="btn sm dark" id="pick">選擇檔案…</button>　<button class="btn sm" id="pasteBtn">貼上表格</button></div>
+          <div class="hint">支援 Excel（.xlsx、.xls）、CSV、PDF。PDF 要是由 Excel 或 Word 轉出的文字型檔案，掃描成圖片的 PDF 讀不到。<br>系統只需要姓名；有組別欄（組別、組名、小組編號、家別…）時，學生可以依組別找到自己；其他欄位只有老師看得到。</div>
+        </div>
+        <div id="pasteArea" hidden><textarea id="pasteText" rows="7" placeholder="從 Excel、Google 試算表或 PDF 複製整個表格（含標題列）貼在這裡；也可以一行一個名字"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px"><button class="btn dark sm" id="pasteGo">讀取貼上的內容</button><button class="btn sm ghost" id="pasteCancel">取消</button></div></div>
+        <div id="mapArea"></div>
+        <div class="err" id="ierr"></div>
+      </div>
+      <div class="card" style="margin-top:14px" id="peopleCard"></div>
+      <div class="sticky"><span class="err" id="rerr"></span><a class="btn ghost" href="#rosters">取消</a><button class="btn dark lg" id="rsave">儲存名單</button></div>`;
+    bindNav();
+    const $ = id => document.getElementById(id);
+    const ierr = t => { $('ierr').textContent = t || ''; };
+
+    async function ingest(gridPromise, label){
+      ierr('讀取中…');
+      try{ const grid = await gridPromise; an = analyzeGrid(grid); srcName = label; ierr(''); drawMap(); }
+      catch(e){ an = null; drawMap(); ierr('無法讀取：' + errText(e.message)); }
+    }
+    function drawMap(){
+      const box = $('mapArea');
+      if(!an){ box.innerHTML = ''; return; }
+      const res = analysisToPeople(an);
+      const roleOpts = [['name','姓名'],['group','組別（學生端用來分組）'],['info','老師備註（學生看不到）'],['skip','不匯入']];
+      const sample = an.body.slice(0, 6);
+      box.innerHTML = `<div class="rs-map">
+        <div class="rs-maphead"><b>從「${cvEsc(srcName)}」讀到 ${an.body.length} 列，${res.people.length} 位有姓名。</b><span class="hint">請確認每一欄的用途，下面是前 ${sample.length} 列的樣子。</span></div>
+        <div class="rs-scroll"><table class="rs-table"><thead><tr>${an.cols.map(c=>`<th><div class="rs-h">${cvEsc(c.h)}</div>
+          <select data-col="${c.i}" class="rs-role r-${c.role}">${roleOpts.map(([k,l])=>`<option value="${k}" ${c.role===k?'selected':''}>${l}</option>`).join('')}</select>
+          ${c.same ? '<div class="hint">每一列都一樣</div>' : ''}</th>`).join('')}</tr></thead>
+          <tbody>${sample.map(r=>`<tr>${an.cols.map(c=>`<td class="${c.role==='skip'?'off':''}">${cvEsc(r[c.i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        ${an.cols.some(c=>c.role==='name') ? '' : '<div class="err">請指定哪一欄是姓名。</div>'}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          ${R.people.length ? `<button class="btn dark" id="mapReplace">取代目前名單（${res.people.length} 人）</button><button class="btn" id="mapAppend">加到目前名單後面</button>` : `<button class="btn dark" id="mapReplace">匯入 ${res.people.length} 人</button>`}
+          <button class="btn ghost" id="mapCancel">取消</button></div></div>`;
+      box.querySelectorAll('[data-col]').forEach(s=> s.onchange = ()=>{
+        const c = an.cols.find(x=>x.i===+s.dataset.col);
+        if(s.value==='name' || s.value==='group') an.cols.forEach(x=>{ if(x!==c && x.role===s.value) x.role = s.value==='name' ? 'info' : 'info'; });
+        c.role = s.value; drawMap();
+      });
+      $('mapCancel').onclick = ()=>{ an = null; drawMap(); };
+      const apply = append=>{
+        const res2 = analysisToPeople(an);
+        if(!res2.people.length){ ierr('沒有讀到任何姓名，請確認哪一欄是姓名。'); return; }
+        if(append){
+          const cols = R.columns.slice(); res2.columns.forEach(c=>{ if(!cols.includes(c)) cols.push(c); });
+          R.people.forEach(p=>{ while(p.vals.length < cols.length) p.vals.push(''); });
+          res2.people.forEach(p=> R.people.push({ name:p.name, group:p.group, vals: cols.map(c=>{ const j = res2.columns.indexOf(c); return j<0 ? '' : p.vals[j]; }) }));
+          R.columns = cols; if(!R.group_label) R.group_label = res2.group_label;
+        } else {
+          R.columns = res2.columns; R.group_label = res2.group_label; R.people = res2.people.map(p=>({ name:p.name, group:p.group, vals:p.vals }));
+        }
+        if(!$('rn').value.trim()) $('rn').value = an.title || srcName.replace(/\.[^.]+$/,'');
+        an = null; dirty = true; drawMap(); drawPeople(); toast(`已${append?'追加':'匯入'} ${res2.people.length} 人，記得按「儲存名單」`);
+        $('peopleCard').scrollIntoView({ behavior:'smooth', block:'start' });
+      };
+      $('mapReplace').onclick = ()=> apply(false);
+      if($('mapAppend')) $('mapAppend').onclick = ()=> apply(true);
+    }
+    function dupSet(){ const m = {}; R.people.forEach((p,i)=>{ const k = (p.name||'').replace(/\s/g,'').toLowerCase(); if(k) (m[k]=m[k]||[]).push(i); }); return new Set(Object.values(m).filter(a=>a.length>1).flat()); }
+    function drawPeople(){
+      const box = $('peopleCard');
+      if(!R.people.length){ box.innerHTML = `<h2>名單</h2><div class="empty">還沒有任何人。先從上面匯入，或 <button class="btn sm" id="addP">手動新增一位</button></div>`; $('addP').onclick = addPerson; return; }
+      const dups = dupSet(), groups = groupList(R.people).filter(Boolean);
+      box.innerHTML = `<div class="rs-ph"><h2 style="margin:0">名單（${R.people.length} 人${groups.length ? `・${groups.length} 組` : ''}）</h2>
+          <label class="rs-gl">分組欄名稱 <input id="gl" value="${cvEsc(R.group_label)}" maxlength="20" placeholder="組別"></label></div>
+        <div class="hint">學生端會看到「姓名」和「${cvEsc(R.group_label||'組別')}」，${R.columns.length ? `「${cvEsc(R.columns.join('、'))}」只有老師看得到。` : '沒有其他欄位。'}可以直接在表格裡改錯字；同名的會標成橘色，建議加上可辨識的字。</div>
+        ${dups.size ? `<div class="rs-warn">有 ${dups.size} 位同名，學生點名字時會分不清，建議在名字後面加上組別或其他可辨識的字。</div>` : ''}
+        <div class="rs-scroll"><table class="rs-table rs-edit"><thead><tr><th style="width:36px">#</th><th>姓名</th><th>${cvEsc(R.group_label||'組別')}</th>
+          ${R.columns.map((c,j)=>`<th><span class="rs-colh"><input data-colname="${j}" value="${cvEsc(c)}" maxlength="30" aria-label="欄位名稱"><button class="x" data-delcol="${j}" title="刪除這一欄" aria-label="刪除欄位 ${cvEsc(c)}">×</button></span></th>`).join('')}
+          <th style="width:36px"></th></tr></thead>
+          <tbody>${R.people.map((p,i)=>`<tr class="${dups.has(i)?'dup':''}"><td class="n">${i+1}</td>
+            <td><input data-i="${i}" data-f="name" value="${cvEsc(p.name)}" maxlength="30"></td>
+            <td><input data-i="${i}" data-f="group" value="${cvEsc(p.group)}" maxlength="30"></td>
+            ${R.columns.map((c,j)=>`<td><input data-i="${i}" data-v="${j}" value="${cvEsc(p.vals[j]||'')}" maxlength="120"></td>`).join('')}
+            <td><button class="x" data-delp="${i}" title="刪除" aria-label="刪除 ${cvEsc(p.name)}">×</button></td></tr>`).join('')}</tbody></table></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" id="addP">＋ 新增一位</button><button class="btn sm" id="addCol">＋ 新增備註欄</button><button class="btn sm ghost" id="sortP">依${cvEsc(R.group_label||'組別')}排序</button></div>`;
+      box.querySelectorAll('input[data-i]').forEach(inp=> inp.oninput = ()=>{
+        const p = R.people[+inp.dataset.i]; dirty = true;
+        if(inp.dataset.f) p[inp.dataset.f] = inp.value; else p.vals[+inp.dataset.v] = inp.value;
+      });
+      box.querySelectorAll('input[data-f="name"]').forEach(inp=> inp.onchange = ()=>{ const y = window.scrollY; drawPeople(); window.scrollTo(0,y); });
+      box.querySelectorAll('[data-colname]').forEach(inp=> inp.oninput = ()=>{ R.columns[+inp.dataset.colname] = inp.value; dirty = true; });
+      box.querySelectorAll('[data-delcol]').forEach(b=> b.onclick = ()=>{ const j = +b.dataset.delcol; if(!confirm(`刪除「${R.columns[j]}」這一欄？`)) return; R.columns.splice(j,1); R.people.forEach(p=>p.vals.splice(j,1)); dirty = true; drawPeople(); });
+      box.querySelectorAll('[data-delp]').forEach(b=> b.onclick = ()=>{ R.people.splice(+b.dataset.delp,1); dirty = true; const y = window.scrollY; drawPeople(); window.scrollTo(0,y); });
+      $('gl').oninput = ()=>{ R.group_label = $('gl').value; dirty = true; };
+      $('gl').onchange = ()=> drawPeople();
+      $('addP').onclick = addPerson;
+      $('addCol').onclick = ()=>{ R.columns.push('備註' + (R.columns.length+1)); R.people.forEach(p=>p.vals.push('')); dirty = true; drawPeople(); };
+      $('sortP').onclick = ()=>{ R.people.sort((a,b)=> natural.compare(a.group||'￿', b.group||'￿')); dirty = true; drawPeople(); };
+    }
+    function addPerson(){ R.people.push({ name:'', group:'', vals: R.columns.map(()=> '') }); dirty = true; drawPeople();
+      const ins = document.querySelectorAll('input[data-f="name"]'); const last = ins[ins.length-1]; if(last){ last.scrollIntoView({ block:'center' }); last.focus(); } }
+
+    $('pick').onclick = async ()=>{ const f = await pickFileObj('.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.pdf'); if(f) ingest(fileToGrid(f), f.name); };
+    $('pasteBtn').onclick = ()=>{ $('pasteArea').hidden = false; $('pasteText').focus(); };
+    $('pasteCancel').onclick = ()=>{ $('pasteArea').hidden = true; };
+    $('pasteGo').onclick = ()=>{ const t = $('pasteText').value; if(!t.trim()){ ierr('請先貼上內容'); return; } $('pasteArea').hidden = true; $('pasteText').value = ''; ingest(Promise.resolve(textToGrid(t)), '貼上的內容'); };
+    const drop = $('drop');
+    drop.ondragover = e=>{ e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = ()=> drop.classList.remove('over');
+    drop.ondrop = e=>{ e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if(f) ingest(fileToGrid(f), f.name); };
+    $('rsave').onclick = async ()=>{
+      const people = R.people.filter(p=> (p.name||'').trim());
+      if(!people.length){ $('rerr').textContent = '名單裡沒有任何姓名'; return; }
+      const cols = R.columns.map(c=> (c||'').trim());
+      const data = { group_label: (R.group_label||'').trim() || '組別', columns: cols.filter(Boolean),
+        people: people.map(p=>({ id:p.id, name:p.name.trim(), group:(p.group||'').trim(), info: Object.fromEntries(cols.map((c,j)=>[c, (p.vals[j]||'').trim()]).filter(x=>x[0] && x[1])) })) };
+      const btn = $('rsave'); btn.disabled = true;
+      try{ const r = await tcall('cv_t_roster_save', { p_id:R.id, p_name: $('rn').value.trim() || '未命名名單', p_data:data });
+        dirty = false; toast('名單已儲存'); location.hash = R.id ? 'rosters' : 'rosters'; }
+      catch(e){ $('rerr').textContent = '無法儲存：' + errText(e.message); btn.disabled = false; }
+    };
+    drawPeople();
+  }
+
+  // 主控台用：名單上每個人的狀態
+  function rosterView(S){
+    if(!S || !S.roster || !S.roster.people) return null;
+    const people = S.roster.people, byPid = new Map(people.map(p=>[p.id, p]));
+    const devOf = new Map(), pidOfDev = new Map();
+    S.members.forEach(m=>{ if(m.pid && byPid.has(m.pid)){ pidOfDev.set(m.device, m.pid); if(!devOf.has(m.pid)) devOf.set(m.pid, m); } });
+    const off = S.members.filter(m=> !pidOfDev.has(m.device));
+    return { r:S.roster, people, byPid, devOf, pidOfDev, off, here: people.filter(p=>devOf.has(p.id)).length };
+  }
+  function personInfoText(RV, p){ return p ? [p.group, ...RV.r.columns.map(c=>(p.info||{})[c]).filter(Boolean)].filter(Boolean).join('・') : ''; }
+  function pickInfoHtml(RV, S, pick){
+    if(!RV) return '';
+    const pid = RV.pidOfDev.get(pickDev(pick));
+    if(!pid) return RV ? '<div class="pinfo off">名單外</div>' : '';
+    const t = personInfoText(RV, RV.byPid.get(pid));
+    return t ? `<div class="pinfo">${cvEsc(t)}</div>` : '';
+  }
+
+  // 主控台：名單與出席面板
+  let rosterOpen = false, savedRosters = null;
+  function openPreview(code){
+    const w = window.open(studentUrl(code) + '&preview=1', 'cv-preview-' + code, 'width=430,height=880');
+    if(!w) toast('瀏覽器擋下了新視窗，請允許彈出視窗');
+  }
+  async function openRosterPanel(){
+    rosterOpen = true; savedRosters = null; renderRosterPanel();
+    savedRosters = auth.key === TOKEN ? await loadRosters() : [];
+    if(rosterOpen) renderRosterPanel();
+  }
+  function renderRosterPanel(force){
+    if(!rosterOpen || !S) return;
+    const a = document.activeElement; if(!force && a && $ov.contains(a) && a.tagName==='SELECT') return;
+    const RV = rosterView(S), viaToken = auth.key === TOKEN;
+    const chooser = !viaToken ? '<span class="hint">用帳號密碼登入後，才能從存好的名單套用。</span>'
+      : savedRosters===null ? '<span class="hint">讀取名單中…</span>'
+      : savedRosters.length ? `<select id="rsApply" class="rs-sel"><option value="">${RV?'更換成另一份名單…':'選擇要套用的名單…'}</option>${savedRosters.map(r=>`<option value="${r.id}">${cvEsc(r.name)}（${r.data.people.length} 人）</option>`).join('')}</select>`
+      : `<span class="hint">還沒有存好的名單。<a href="#rosters" target="_blank">到「學生名單」匯入 ↗</a></span>`;
+    let body;
+    if(!RV){
+      body = `<div class="card"><b>這堂課還沒有套用名單</b>
+        <div class="hint">套用後，學生掃碼可以直接點自己的名字進場，你也能在這裡看誰還沒到。已經進場的同學，名字和名單一樣的會自動對上。</div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${chooser}${viaToken?'<a class="btn sm ghost" href="#roster=new" target="_blank">匯入新名單 ↗</a>':''}</div></div>`;
+    } else {
+      const gl = RV.r.group_label || '組別', cols = RV.r.columns || [];
+      const linkOpts = RV.people.map(p=>`<option value="${cvEsc(p.id)}">${cvEsc(p.name)}${p.group?'（'+cvEsc(p.group)+'）':''}${RV.devOf.has(p.id)?'・已到，會合併':''}</option>`).join('');
+      const order = RV.people.map((p,i)=>({ p, i })).sort((x,y)=> natural.compare(x.p.group||'￿', y.p.group||'￿') || x.i-y.i).map(x=>x.p);
+      body = `<div class="rs-stats"><div><span>名單</span><b>${RV.people.length}</b></div><div><span>已到</span><b>${RV.here}</b></div><div><span>未到</span><b>${RV.people.length-RV.here}</b></div><div><span>名單外</span><b>${RV.off.length}</b></div></div>
+        ${RV.off.length ? `<div class="card" style="margin-top:12px"><h2>名單外（自行輸入名字進場）</h2>
+          <div class="hint" style="margin-top:-6px">如果是名單上的人打錯字或用了別名，選擇對應的名字，他的作答會跟著接過去。</div>
+          ${RV.off.map(m=>`<div class="rs-off"><b>${cvEsc(m.name)}</b><span class="hint" style="margin:0">${cvEsc(dt(m.joined_at))} 進場</span><select data-link="${cvEsc(m.device)}" class="rs-sel"><option value="">對應到名單上的…</option>${linkOpts}</select></div>`).join('')}</div>` : ''}
+        <div class="card" style="margin-top:12px"><h2>出席</h2>
+          <div class="rs-scroll"><table class="rs-table"><thead><tr><th>${cvEsc(gl)}</th><th>姓名</th>${cols.map(c=>`<th>${cvEsc(c)}</th>`).join('')}<th>狀態</th></tr></thead>
+          <tbody>${order.map(p=>{ const m = RV.devOf.get(p.id); return `<tr class="${m?'':'absent'}"><td>${cvEsc(p.group||'')}</td><td><b>${cvEsc(p.name)}</b></td>${cols.map(c=>`<td>${cvEsc((p.info||{})[c]||'')}</td>`).join('')}<td>${m?`<span class="ok">✓ 已到</span> <span class="hint">${cvEsc(dt(m.joined_at))}</span>`:'未到'}</td></tr>`; }).join('')}</tbody></table></div></div>
+        <div class="rs-foot"><span class="hint">目前套用：<b>${cvEsc(RV.r.name||'學生名單')}</b>。套用時存了一份複本，之後修改原名單不會影響這堂課。</span>
+          <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${chooser}<button class="btn sm danger" id="rsRemove">移除名單</button></span></div>`;
+    }
+    const y = $ov.firstElementChild ? $ov.firstElementChild.scrollTop : 0;
+    $ov.innerHTML = `<div class="overlay"><div class="panel" style="max-width:1000px">
+      <div class="ovtop"><h2>學生名單與出席</h2><span style="display:flex;gap:8px"><button class="btn" id="rsClose">關閉</button></span></div>
+      <div style="margin-top:12px">${body}</div></div></div>`;
+    $ov.firstElementChild.scrollTop = y;
+    $ov.firstElementChild.onclick = e=>{ if(e.target === $ov.firstElementChild) closeRosterPanel(); };
+    document.getElementById('rsClose').onclick = closeRosterPanel;
+    const ap = document.getElementById('rsApply');
+    if(ap) ap.onchange = async ()=>{
+      const r = savedRosters.find(x=>x.id===ap.value); if(!r) return;
+      if(!confirm(`這堂課改用「${r.name}」（${r.data.people.length} 人）？已進場同學的名單對應會依名字重新比對。`)){ ap.value=''; return; }
+      await act('cv_admin_roster_set', { p_name:r.name, p_roster:r.data }, '已套用名單'); renderRosterPanel(true);
+    };
+    const rm = document.getElementById('rsRemove');
+    if(rm) rm.onclick = async ()=>{ if(!confirm('這堂課不再使用名單？學生會改回自行輸入姓名，已進場的同學和作答不受影響。')) return; await act('cv_admin_roster_set', { p_name:null, p_roster:null }, '已移除名單'); renderRosterPanel(true); };
+    $ov.querySelectorAll('[data-link]').forEach(s=> s.onchange = async ()=>{
+      if(!s.value) return;
+      const p = RV.byPid.get(s.value), m = S.members.find(x=>x.device===s.dataset.link);
+      if(!confirm(RV.devOf.has(p.id) ? `「${p.name}」已經進場了。把「${m.name}」和他合併成同一人？同一題兩邊都有作答時，保留較新的那一筆。` : `把「${m.name}」對應到名單上的「${p.name}」？他的名字會改成「${p.name}」。`)){ s.value=''; return; }
+      s.blur(); await act('cv_admin_link', { p_device:s.dataset.link, p_pid:s.value }, '已對應'); renderRosterPanel(true);
+    });
+  }
+  function closeRosterPanel(){ rosterOpen = false; $ov.innerHTML = ''; }
+
+  // ---------- 開新課堂 ----------
+  async function renderNew(fromCode, tplId, rosterId){
+    document.title = '開新課堂｜課堂互動';
+    $app.className = 'wrap';
+    $app.innerHTML = navHtml('') + `<div class="empty" style="padding:40px;text-align:center">載入中…</div>`; bindNav();
+    const g = GEN;
+    const [tpls, rosters] = await Promise.all([loadTemplates(), loadRosters()]);
+    if(!TOKEN || g!==GEN) return;
+    const sources = [];
+    let fromRoster = null;
+    if(fromCode){
+      try{ const s = await cvRpc('cv_admin_state', { p_code: fromCode, p_key: TOKEN }); if(g!==GEN) return;
+        sources.push({ id:'from', name:`複製「${s.title}」`, sub:`${s.code}・${day(s.created_at)}・${s.questions.length} 題`, title:s.title, questions: plainQuestions(s.questions) });
+        if(s.roster && s.roster.people) fromRoster = { name: s.roster.name || '學生名單', data: s.roster, title: s.title }; }
+      catch(e){ toast('讀不到要複製的課堂：'+errText(e.message)); }
+    }
+    sources.push({ id:'builtin', name:'範例：新產品定價（內建）', sub:`${PRESET.questions.length} 題`, title:PRESET.title, questions:PRESET.questions });
+    tpls.forEach(t=> sources.push({ id:t.id, name:t.name, sub:`${t.mine===false?'共用・'+(t.owner||''):'我的範本'}・${t.questions.length} 題`, title:t.title || t.name, questions:t.questions }));
+    sources.push({ id:'blank', name:'空白題組', sub:'從一題開始', title:'', questions:[BLANK_Q()] });
+    let cur = sources.find(s=>s.id===(tplId||'')) || sources[0];
+    const lastTitle = cur.title;
+    $app.innerHTML = navHtml('') + `
+      <div class="hbar"><h1>開新課堂${help('newclass','開新課堂')}</h1><a class="btn ghost" href="#">← 我的課堂</a></div>
+      <div class="card">
+        <h2>從哪裡開始</h2>
+        <div class="starts">${sources.map(s=>`<button class="start ${s===cur?'on':''}" data-src="${s.id}"><b>${cvEsc(s.name)}</b><span>${cvEsc(s.sub)}</span></button>`).join('')}</div>
+        <div class="field"><label for="title">課堂名稱（學生手機上會看到）</label><input id="title" value="${cvEsc(lastTitle||'')}" maxlength="80" placeholder="例如：行銷管理｜週三班"></div>
+        <div class="hint">開課後會產生一個 QR code 和 6 碼課堂代碼，整堂課都用同一個。上課中也能再編輯題組。</div>
+        <div class="field"><label for="rosterSel">學生名單（選用）</label>
+          <div class="rs-pick"><select id="rosterSel" class="rs-sel" style="min-width:280px">
+            <option value="">不使用名單，學生自行輸入姓名</option>
+            ${fromRoster ? `<option value="from" ${!rosterId?'selected':''}>沿用「${cvEsc(fromRoster.title)}」的名單（${fromRoster.data.people.length} 人）</option>` : ''}
+            ${rosters.map(r=>`<option value="${r.id}" ${r.id===rosterId?'selected':''}>${cvEsc(r.name)}（${rosterSummary(r.data)}）</option>`).join('')}
+          </select><a class="btn sm ghost" href="#roster=new" target="_blank">匯入新名單 ↗</a></div>
+          <div class="hint">套用名單後，學生掃碼可以直接點自己的名字進場；名單上沒有的人也能自行輸入。上課中也能在主控台更換。</div></div>
+      </div>
+      <div id="deck"></div>
+      <div class="sticky"><span class="err" id="nerr"></span><button class="btn" id="asTpl">另存為範本</button><button class="btn go lg" id="create">開始上課</button></div>`;
+    bindNav();
+    const mount = ()=>{ if(editorRef) editorRef.destroy(); editorRef = mountEditor(document.getElementById('deck'), cur.questions, { title: ()=> document.getElementById('title').value }); };
+    mount();
+    document.getElementById('title').oninput = ()=> editorRef.preview();
+    document.querySelectorAll('[data-src]').forEach(b=> b.onclick = ()=>{
+      const s = sources.find(x=>x.id===b.dataset.src); if(s===cur) return;
+      if(!confirm(`改用「${s.name}」？目前題組的修改會被取代。`)) return;
+      cur = s; document.querySelectorAll('[data-src]').forEach(x=>x.classList.toggle('on', x===b));
+      document.getElementById('title').value = s.title || ''; mount();
+    });
+    document.getElementById('asTpl').onclick = ()=> saveAsTemplate(document.getElementById('title').value, editorRef.read());
+    const rsel = document.getElementById('rosterSel');
+    rsel.onfocus = async ()=>{ const fresh = await loadRosters(); if(g!==GEN) return; const add = fresh.filter(f=>!rosters.some(r=>r.id===f.id)); if(!add.length) return;
+      add.forEach(f=>{ rosters.push(f); const o = document.createElement('option'); o.value = f.id; o.textContent = `${f.name}（${f.data.people.length} 人）`; rsel.appendChild(o); }); };
+    document.getElementById('create').onclick = async ()=>{
+      const btn = document.getElementById('create'); btn.disabled = true;
+      try{ const r = await tcall('cv_t_create_session', { p_title: document.getElementById('title').value, p_questions: editorRef.read() });
+        const rv = document.getElementById('rosterSel').value;
+        const ro = rv==='from' ? fromRoster : rosters.find(x=>x.id===rv);
+        if(ro){ try{ await cvRpc('cv_admin_roster_set', { p_code:r.code, p_key:TOKEN, p_name:ro.name, p_roster:ro.data }); }
+          catch(e2){ toast('課堂已開好，但名單沒有套用：' + errText(e2.message)); } }
+        editorRef.destroy(); editorRef = null; location.hash = 'c=' + r.code; }
+      catch(e){ document.getElementById('nerr').textContent = '無法開課：' + errText(e.message); btn.disabled = false; }
+    };
+  }
+
+  // ---------- 結果呈現（主控台、投影畫面、回顧共用） ----------
+  function idx(q,k){ const i = (q.options||[]).findIndex(o=>o.key===k); return i<0?7:i; }
+  function color(q,k){ return `var(--c${idx(q,k)%8})`; }
+  function optOf(q,k){ return (q.options||[]).find(o=>o.key===k) || { key:k, label:k==null?'':k }; }
+  function rowOf(q,k){ return (q.rows||[]).find(r=>r.key===k) || { key:k, label:k }; }
+  function median(a){ const b=[...a].sort((x,y)=>x-y); const m=b.length>>1; return b.length? (b.length%2? b[m] : (b[m-1]+b[m])/2) : null; }
+  function slotLabel(q, slot){
+    if(!slot) return '不限';
+    if(slot==='none') return '未作答';
+    if(q.kind==='matrix'){ const [rk,ck] = slot.split(':'); return `${rowOf(q,rk).label}→${optOf(q,ck).label}`; }
+    if(q.kind==='number') return { closest:'最接近答案', high:'估最高', low:'估最低' }[slot] || slot;
+    if(q.kind==='cloud') return `寫了「${slot}」`;
+    if(q.kind==='note') return slot;
+    return optOf(q,slot).label;
+  }
+  function answerText(q, v){
+    if(!v) return '';
+    if(q.kind==='matrix') return (q.rows||[]).map(r=>`${r.label}：${optOf(q,(v.answers||{})[r.key]).label}`).join('；');
+    if(q.kind==='number') return v.num==null ? '' : String(v.num);
+    if(q.kind==='cloud') return ((v.answers && v.answers.words) || []).join('、');
+    if(q.kind==='note') return '';
+    return v.choice ? `${v.choice} ${optOf(q,v.choice).label}` : '';
+  }
+  function poolMatch(q, v, choice){
+    if(!choice) return true;
+    if(q.kind==='matrix'){ const [rk,ck] = choice.split(':'); return v.answers && v.answers[rk]===ck; }
+    if(q.kind==='number') return v.num!=null;
+    if(q.kind==='cloud') return ((v.answers && v.answers.words) || []).includes(choice);
+    if(q.kind==='note') return true;
+    return v.choice===choice;
+  }
+  function barsHtml(q, votes){
+    const total = votes.length;
+    return `<div class="bars">${q.options.map(o=>{ const n=votes.filter(v=>v.choice===o.key).length; const p= total? Math.round(n*100/total):0; return `<div class="bar">
+      <div class="lab"><span class="t" style="color:${color(q,o.key)}">${cvEsc(o.key)}　${cvEsc(o.label)}</span><span><span class="n">${n}</span><span class="p">${p}%</span></span></div>
+      <div class="track"><div class="fill" style="width:${p}%;background:${color(q,o.key)}"></div></div>
+      ${o.desc?`<div class="desc">${cvEsc(o.desc)}</div>`:''}</div>`; }).join('')}</div>`;
+  }
+  function moveHtml(S, q, votes){
+    if(!q.compare_to) return '';
+    const pq = S.questions.find(x=>x.seq===q.compare_to); if(!pq) return '';
+    const prev = new Map(S.votes.filter(v=>v.round===pq.seq).map(v=>[v.device, v.choice]));
+    const keys = q.options.map(o=>o.key), pkeys = pq.options.map(o=>o.key);
+    const m = {}; let both = 0, moved = 0;
+    votes.forEach(v=>{ const p = prev.get(v.device); if(p){ both++; if(p!==v.choice) moved++; m[p+'>'+v.choice]=(m[p+'>'+v.choice]||0)+1; } });
+    return `<div class="move"><h2>票數移動：第 ${pq.seq} 題 → 這一題（兩題都有作答 ${both} 人，其中 ${moved} 人改變選擇）</h2>
+      <table><tr><th>第 ${pq.seq} 題 ＼ 這一題</th>${keys.map(k=>`<th style="color:${color(q,k)}">${cvEsc(k)} ${cvEsc(optOf(q,k).label)}</th>`).join('')}<th>第 ${pq.seq} 題總票</th></tr>
+      ${pkeys.map(a=>`<tr><th style="color:${color(pq,a)}">${cvEsc(a)} ${cvEsc(optOf(pq,a).label)}</th>${keys.map(b=>{ const n=m[a+'>'+b]||0; return `<td class="${a===b?'same':(n?'hot':'')}">${n||'·'}</td>`; }).join('')}<td>${S.votes.filter(v=>v.round===pq.seq && v.choice===a).length}</td></tr>`).join('')}
+      </table></div>`;
+  }
+  function campsHtml(q, votes, members, ctl){
+    const total = votes.length, unassigned = members - total;
+    return `<h2>陣營分派｜已分派 ${total} 人${unassigned>0?`，還有 ${unassigned} 人未分派`:''}</h2>
+      ${ctl ? `<div class="campbar">
+        <button class="btn go" id="assign" ${unassigned>0?'':'disabled'}>${!total?'隨機平均分派全班':(unassigned>0?`把 ${unassigned} 位未分派的同學補進去`:'全班都已分派')}</button>
+        ${total?'<button class="btn danger" id="reassign">全部重新分派</button>':''}</div>` : ''}
+      <div class="camps">${q.options.map(o=>{ const vs = votes.filter(v=>v.choice===o.key); return `<div class="campcol"><div class="ch" style="background:${color(q,o.key)}"><div class="t">${cvEsc(o.label)}</div><div class="n">${vs.length} 人</div></div>
+        <ul>${vs.map(v=>`<li><span>${cvEsc(v.name)}</span>${ctl?`<select data-move="${v.id}" aria-label="換陣營"><option value="">換到…</option>${q.options.filter(x=>x.key!==o.key).map(x=>`<option value="${cvEsc(x.key)}">${cvEsc(x.label)}</option>`).join('')}</select>`:''}</li>`).join('')}</ul></div>`; }).join('')}</div>`;
+  }
+  function matrixHtml(q, votes, ctl){
+    const n = votes.length;
+    const cell = (rk,ck)=> votes.filter(v=>v.answers && v.answers[rk]===ck).length;
+    return `<h2>熱度矩陣（${n} 人作答）${n && ctl?'｜點格子可從那一格抽人':''}</h2>
+      <table class="heat ${ctl?'ctl':''}"><tr><th></th>${q.options.map(o=>`<th style="color:${color(q,o.key)}">${cvEsc(o.label)}</th>`).join('')}</tr>
+      ${(q.rows||[]).map(r=>{ const cs = q.options.map(o=>cell(r.key,o.key)); const mx = Math.max(...cs);
+        return `<tr><th class="rh">${cvEsc(r.label)}${r.desc?`<small>${cvEsc(r.desc)}</small>`:''}</th>${q.options.map((o,j)=>{ const c=cs[j]; const pct = n? Math.round(c*100/n):0;
+          return `<td class="${c&&c===mx?'hot2':''}" style="--a:${n? (0.08 + 0.82*c/n).toFixed(2):0};--hc:${color(q,o.key)}" ${ctl?`data-cell="${cvEsc(r.key)}:${cvEsc(o.key)}" title="從這一格抽人"`:''}><b>${c}</b><span>${pct}%</span></td>`; }).join('')}</tr>`; }).join('')}
+      </table>`;
+  }
+  function numberHtml(q, votes, ctl){
+    const nums = votes.map(v=>Number(v.num)).filter(n=>isFinite(n));
+    if(!nums.length) return `<h2>估算分布</h2><div class="empty">還沒有人送出估算。</div>`;
+    const min = Math.min(...nums), max = Math.max(...nums), med = median(nums), mean = nums.reduce((a,b)=>a+b,0)/nums.length;
+    const ans = q.answer!=null ? Number(q.answer) : null;
+    const showAns = ans!=null && (q.revealed || ctl==='review');
+    const useLog = min > 0 && max / min > 50;
+    const tf = x => useLog ? Math.log10(x) : x;
+    let lo = tf(Math.min(min, showAns ? ans : min)), hi = tf(Math.max(max, showAns ? ans : max));
+    if(hi === lo){ hi = lo + 1; lo = lo - 1; }
+    const B = Math.min(12, Math.max(5, Math.ceil(Math.sqrt(nums.length)) + 3));
+    const bins = Array.from({length:B}, (_,i)=>({ a: lo + (hi-lo)*i/B, b: lo + (hi-lo)*(i+1)/B, n:0 }));
+    nums.forEach(n=>{ let i = Math.floor((tf(n)-lo)/(hi-lo)*B); if(i>=B) i=B-1; if(i<0) i=0; bins[i].n++; });
+    const top = Math.max(...bins.map(b=>b.n));
+    const inv = x => useLog ? Math.pow(10,x) : x;
+    const pos = x => ((tf(x)-lo)/(hi-lo)*100).toFixed(2);
+    return `<h2>估算分布（${nums.length} 人${useLog?'，對數刻度':''}）</h2>
+      <div class="stats">
+        <div><span>中位數</span><b>${fmt(med)}</b></div><div><span>平均</span><b>${fmt(mean)}</b></div>
+        <div><span>最低</span><b>${fmt(min)}</b></div><div><span>最高</span><b>${fmt(max)}</b></div>
+        ${showAns ? `<div class="ans"><span>答案</span><b>${fmt(ans)}</b></div>` : ''}
+      </div>
+      <div class="hist">
+        ${bins.map(b=>`<div class="hb" title="${fmt(inv(b.a))}–${fmt(inv(b.b))}"><div class="hf" style="height:${top? (b.n/top*100):0}%">${b.n?`<span>${b.n}</span>`:''}</div></div>`).join('')}
+        <div class="mark med" style="left:${pos(med)}%"><span>中位數</span></div>
+        ${showAns ? `<div class="mark ansm" style="left:${pos(ans)}%"><span>答案</span></div>` : ''}
+      </div>
+      <div class="haxis"><span>${fmt(inv(lo))}</span><span>${cvEsc(q.unit||'')}</span><span>${fmt(inv(hi))}</span></div>
+      ${q.revealed ? `<div class="reveal-note">已公布：${cvEsc(q.answer_text || (fmt(ans)+' '+(q.unit||'')))}</div>` : (ctl===true && (ans!=null || q.answer_text) ? '<div class="hint">答案已設定，按上方「公布答案」才會顯示給全班與學生手機。</div>' : '')}`;
+  }
+  function wallHtml(q, votes, ctl){
+    const del = v => ctl ? `<button class="x" title="刪除這一筆" data-del="${v.id}">×</button>` : '';
+    if(q.kind==='note'){
+      return `<h2>留言牆（${votes.length} 則）</h2><div class="rcols">${votes.map(v=>`<div class="ritem"><div><span class="who">${cvEsc(v.name)}</span>${cvEsc(v.reason||'')}</div>${del(v)}</div>`).join('')}</div>`;
+    }
+    if(q.kind==='cloud'){
+      return `<h2>每個人寫的關鍵字（${votes.length} 人）</h2><div class="rcols">${votes.map(v=>`<div class="ritem"><div><span class="who">${cvEsc(v.name)}</span>${cvEsc(answerText(q,v))}</div>${del(v)}</div>`).join('')}</div>`;
+    }
+    if(q.kind==='number'){
+      const ans = q.answer!=null && q.revealed ? Number(q.answer) : null;
+      const sorted = [...votes].filter(v=>v.num!=null).sort((a,b)=> ans!=null ? Math.abs(a.num-ans)-Math.abs(b.num-ans) : a.num-b.num);
+      return `<h2>估算牆（${ans!=null?'依接近答案排序':'由小到大'}）</h2><div class="rcols">${sorted.map(v=>`<div class="ritem"><div><span class="who">${cvEsc(v.name)}</span><b>${cvEsc(fmt(v.num))}</b> ${cvEsc(q.unit||'')}${v.reason?`　<span style="color:var(--muted)">${cvEsc(v.reason)}</span>`:''}</div>${del(v)}</div>`).join('')}</div>`;
+    }
+    if(q.kind==='matrix'){
+      return `<h2>理由牆（${votes.filter(v=>v.reason).length} 則）</h2><div class="rcols">${votes.map(v=>`<div class="ritem"><div><span class="who">${cvEsc(v.name)}</span>${v.reason?cvEsc(v.reason):'<span style="color:var(--muted)">（未填理由）</span>'}</div>${del(v)}</div>`).join('')}</div>`;
+    }
+    return `<h2>理由牆（${votes.filter(v=>v.reason).length} 則）</h2>
+      <div class="rcols">${q.options.map(o=>{ const vs = votes.filter(v=>v.choice===o.key); return `<div class="rcol"><h3 style="color:${color(q,o.key)}">${cvEsc(o.key)} ${cvEsc(o.label)}（${vs.length}）</h3>
+        ${vs.map(v=>`<div class="ritem"><div><span class="who">${cvEsc(v.name)}</span>${v.reason?cvEsc(v.reason):'<span style="color:var(--muted)">（未填理由）</span>'}</div>${del(v)}</div>`).join('')}</div>`; }).join('')}</div>`;
+  }
+  function noteHtml(q, votes, ctl){
+    const cm = q.settings && q.settings.comments;
+    const body = q.body ? `<div class="md mdview">${cvMd(q.body)}</div>` : '<div class="empty">這一頁還沒有講義內容。</div>';
+    return ctl==='review' ? `<details><summary>講義內容</summary><div style="margin-top:10px">${body}</div></details>${cm?`<div class="hint">留言 ${votes.length} 則</div>`:''}`
+      : `<h2>講義${cm?`<span class="hint" style="font-weight:500">　已留言 ${votes.length} 人</span>`:''}</h2>${body}`;
+  }
+  function cloudHtml(q, votes, ctl){
+    const list = cvWordCounts(votes).slice(0, 80);
+    if(!list.length) return `<h2>文字雲</h2><div class="empty">還沒有人寫關鍵字。</div>`;
+    const max = list[0].n, min = list[list.length-1].n;
+    const size = n => max===min ? 1 : (Math.sqrt(n)-Math.sqrt(min))/(Math.sqrt(max)-Math.sqrt(min));
+    const order = []; list.forEach((w,i)=>{ if(i%2) order.push(w); else order.unshift(w); });
+    const pickable = ctl===true;
+    return `<h2>文字雲（${votes.length} 人，${list.length} 個詞）${pickable?'<span class="hint" style="font-weight:500">　點一個詞，從寫了它的同學抽</span>':''}</h2>
+      <div class="wcloud ${pickable?'pickable':''}">${order.map((w,i)=>{ const t = size(w.n);
+        return `<span class="w" ${pickable?`data-cell="${cvEsc(w.word)}" role="button" tabindex="0"`:''} title="${w.n} 人：${cvEsc(w.names.join('、'))}" style="font-size:${(1 + t*2.6).toFixed(2)}em;color:var(--c${i%8});font-weight:${t>.5?900:700}">${cvEsc(w.word)}${w.n>1?`<sup>${w.n}</sup>`:''}</span>`; }).join('')}</div>`;
+  }
+  function resultHtml(S, q, votes, ctl){
+    if(q.kind==='note') return noteHtml(q, votes, ctl);
+    if(q.kind==='cloud') return cloudHtml(q, votes, ctl);
+    if(q.kind==='camps') return campsHtml(q, votes, S.members.length, ctl===true);
+    if(q.kind==='matrix') return matrixHtml(q, votes, ctl===true);
+    if(q.kind==='number') return numberHtml(q, votes, ctl);
+    return `<h2>${ctl==='review'?'投票結果':'即時結果'}（${votes.length} 票）</h2>${barsHtml(q, votes)}${moveHtml(S, q, votes)}`;
+  }
+  function pickDev(p){ return p.device || (S && (S.votes.find(v=>v.id===p.vote_id)||{}).device); }
+  function silentPool(S){ const voted = new Set(S.votes.filter(v=>v.round===S.round).map(v=>v.device)); const picked = new Set(S.picks.filter(p=>p.round===S.round).map(pickDev));
+    return S.members.filter(m=>!voted.has(m.device) && !picked.has(m.device)); }
+  function chipHtml(q, p){
+    if(p.slot==='none' && q.kind==='note' && !(q.settings && q.settings.comments)) return `<span class="chip2" style="background:var(--ink)">隨機抽點</span>`;
+    if(p.slot==='none') return `<span class="chip2" style="background:#8a8577">${p.vote_id ? '抽到時未作答，之後補答' : q.kind==='note' ? '沒留言' : '未作答'}</span>`;
+    if(q.kind==='note') return `<span class="chip2" style="background:var(--ink)">留言者</span>`;
+    if(q.kind==='cloud') return `<span class="chip2" style="background:var(--c4)">${p.slot ? '「'+cvEsc(p.slot)+'」' : cvEsc(answerText(q,p))}</span>`;
+    if(q.kind==='matrix'){
+      if(p.slot){ const [rk,ck] = p.slot.split(':'); return `<span class="chip2" style="background:${color(q,ck)}">${cvEsc(rowOf(q,rk).label)}→${cvEsc(optOf(q,ck).label)}</span>`; }
+      return `<span class="chip2" style="background:var(--ink)">全部作答者</span>`;
+    }
+    if(q.kind==='number') return `<span class="chip2" style="background:var(--ink)">${cvEsc(fmt(p.num))} ${cvEsc(q.unit||'')}${p.slot?'｜'+cvEsc(slotLabel(q,p.slot)):''}</span>`;
+    return `<span class="chip2" style="background:${color(q,p.choice)}">${q.kind==='camps'?'':cvEsc(p.choice)+' '}${cvEsc(optOf(q,p.choice).label)}</span>`;
+  }
+  function dupGroups(S){ const m = {}; S.members.forEach(x=>{ const k = String(x.name||'').replace(/\s/g,'').toLowerCase(); (m[k]=m[k]||[]).push(x); }); return Object.values(m).filter(g=>g.length>1); }
+  async function mergeNames(after){
+    const g = dupGroups(S);
+    if(!g.length){ toast('沒有同名的學員'); return; }
+    if(!confirm(`把 ${g.length} 組同名學員各合併成一人？\n${g.map(x=>x[0].name).join('、')}\n\n同一題兩邊都有作答時，保留較新的那一筆；抽點紀錄會跟著移過去。`)) return;
+    try{ const r = await cvRpc('cv_admin_merge_names', { p_code: auth.code, p_key: auth.key }); toast(`已合併 ${r.groups} 組（${r.merged} 筆重覆）`); if(after) await after(); }
+    catch(e){ if(!authFail(e)) toast('合併失敗：' + errText(e.message)); }
+  }
+  const disp = S => Object.assign({ hide_names:false, show_reasons:true, big_qr:false, show_results:true, live_results:false }, (S && S.display) || {});
+  // 盲投：作答中不公布結果，避免邊看開票邊投票；截止後才依「顯示結果」公布
+  const blindNow = (S, D, isCamps) => !isCamps && S.is_open && !S.ended_at && !D.live_results;
+  const resVisible = (S, D, isCamps) => isCamps || (D.show_results && !blindNow(S, D, isCamps));
+  let peek = false, peekRound = null;
+
+  // ---------- 主控台 ----------
+  let GEN = 0;
+  let auth = null, S = null, timer = null, shuffling = null, editingDeck = false, pickRole = 0, lastSeqSeen = null, lastPickIds = new Set();
+  let bc = null;
+  function stopAll(){ rosterOpen = false; clearInterval(timer); timer = null; S = null; shuffling = null; editingDeck = false; $ov.innerHTML = ''; $ov2.innerHTML = ''; document.body.className = ''; if(bc){ bc.close(); bc = null; } if(editorRef){ editorRef.destroy(); editorRef = null; } }
+  function curQ(){ return S.questions.find(q=>q.seq===S.round) || S.questions[0]; }
+  async function loadState(){ return cvRpc('cv_admin_state', { p_code: auth.code, p_key: auth.key }); }
+  function authFail(e){
+    if(e.message!=='unauthorized') return false;
+    stopAll();
+    if(auth.key===TOKEN){ clearLogin(); renderLogin('登入已過期，或這堂課不是你的。請重新登入。', location.hash); }
+    else renderLogin('這個網址裡的管理鑰匙無效，請用帳號密碼登入。', '#c=' + auth.code);
+    return true;
+  }
+  async function load(){
+    const g = GEN;
+    try{ const s = await loadState(); if(g!==GEN) return; const changed = JSON.stringify(s) !== JSON.stringify(S); S = s; if(changed && !editingDeck) renderConsole(); }
+    catch(e){ authFail(e); }
+  }
+  async function act(fn, args, okMsg){
+    try{ const r = await cvRpc(fn, Object.assign({ p_code: auth.code, p_key: auth.key }, args)); if(okMsg) toast(typeof okMsg==='function'?okMsg(r):okMsg); await load(); return r; }
+    catch(e){ if(!authFail(e)) toast('操作失敗：' + errText(e.message)); }
+  }
+  async function setDisplay(patch){ S.display = Object.assign({}, S.display||{}, patch); renderConsole(); await act('cv_admin_display', { p_display: patch }); }
+
+  async function drawPick(role, choice){
+    if(shuffling) return;
+    const q = curQ();
+    const pickedDevices = new Set(S.picks.filter(p=>p.round===S.round).map(pickDev));
+    const cand = choice==='none' ? silentPool(S) : S.votes.filter(v=>v.round===S.round && poolMatch(q, v, choice)).filter(v=>!pickedDevices.has(v.device));
+    if(!cand.length){ toast(choice==='none' ? '這一題已進場的同學都作答了（或都抽過了）' : choice ? `「${slotLabel(q,choice)}」沒有可以抽的同學了` : '沒有可以抽的同學了'); return; }
+    if(bc) bc.postMessage({ type:'shuffle', role, names: cand.map(v=>v.name) });
+    shuffling = { role, text: '' };
+    const start = Date.now();
+    await new Promise(res=>{
+      const tick = ()=>{
+        shuffling.text = cand[Math.floor(Math.random()*cand.length)].name;
+        const el = document.getElementById('shuf'); if(el) el.textContent = shuffling.text; else renderConsole();
+        if(Date.now()-start < 1400) setTimeout(tick, 70); else res();
+      };
+      tick();
+    });
+    try{ const r = await cvRpc('cv_admin_pick', { p_code: auth.code, p_key: auth.key, p_role: role, p_choice: choice || null }); if(!r.ok) toast('沒有可以抽的同學了'); }
+    catch(e){ toast('抽點失敗：' + errText(e.message)); }
+    shuffling = null;
+    if(!S) return;
+    await load(); if(S) renderConsole();
+  }
+  function goto(seq){ if(seq<1 || seq>S.questions.length || seq===S.round) return; act('cv_admin_set', { p_is_open: true, p_round: seq }); }
+
+  function openDeckEditor(){
+    editingDeck = true;
+    $ov.innerHTML = `<div class="overlay"><div class="panel">
+      <div class="ovtop"><h2>編輯題組</h2>
+        <span style="display:flex;gap:8px;flex-wrap:wrap">${TOKEN?'<button class="btn" id="tplDeck">另存為範本</button>':''}<button class="btn" id="cancelDeck">取消</button> <button class="btn go" id="saveDeck">儲存</button></span></div>
+      <div class="field"><label for="deckTitle">課堂名稱</label><input id="deckTitle" value="${cvEsc(S.title)}" maxlength="80"></div>
+      <div class="hint">學生的作答是跟著「第幾題」存的：已經有人作答的題目，請只改文字，不要調換順序或刪除。</div>
+      <div id="deck2"></div>
+      <div class="err" id="deckErr"></div>
+    </div></div>`;
+    const ed = mountEditor(document.getElementById('deck2'), plainQuestions(S.questions), { title: ()=> document.getElementById('deckTitle').value });
+    const close = ()=>{ ed.destroy(); editingDeck = false; $ov.innerHTML=''; renderConsole(); };
+    document.getElementById('cancelDeck').onclick = close;
+    const tb = document.getElementById('tplDeck'); if(tb) tb.onclick = ()=> saveAsTemplate(document.getElementById('deckTitle').value, ed.read(), S.title);
+    document.getElementById('saveDeck').onclick = async ()=>{
+      try{ await cvRpc('cv_admin_save_questions', { p_code: auth.code, p_key: auth.key, p_title: document.getElementById('deckTitle').value, p_questions: ed.read() });
+        ed.destroy(); toast('題組已儲存'); editingDeck = false; $ov.innerHTML=''; S = null; await load(); }
+      catch(e){ document.getElementById('deckErr').textContent = '無法儲存：' + errText(e.message); }
+    };
+  }
+
+  // 換題組：QR code 與網址不變，舊題組連同作答封存
+  async function openSwapDeck(){
+    editingDeck = true;
+    const viaToken = auth.key === TOKEN, g = GEN;
+    const nVotes = S.votes.length, nPicks = S.picks.length;
+    const sources = [ { id:'cur', name:'目前的題組', sub:`${S.questions.length} 題・清空作答重來`, questions: plainQuestions(S.questions) },
+      { id:'builtin', name:'範例：新產品定價（內建）', sub:`${PRESET.questions.length} 題`, questions: PRESET.questions } ];
+    let classes = [], ed = null, cur = null;
+    $ov.innerHTML = `<div class="overlay"><div class="panel">
+      <div class="ovtop"><h2>換題組（QR code 與網址不變）</h2>
+        <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="swCancel">取消</button> <button class="btn go" id="swApply" disabled>套用新題組</button></span></div>
+      <div class="card" style="margin-top:12px">
+        <h2>新題組從哪裡來</h2>
+        <div class="starts" id="swSrc"></div>
+        <div class="rs-pick" style="margin-top:10px">
+          ${viaToken ? '<select id="swClass" class="rs-sel" style="min-width:260px"><option value="">從其他課堂複製題組…</option></select>' : ''}
+          <button class="btn sm" id="swFile">匯入範本檔（.json）…</button></div>
+        <div class="field"><label for="swTitle">課堂名稱（學生手機上會看到）</label><input id="swTitle" value="${cvEsc(S.title)}" maxlength="80"></div>
+        <div class="rs-warn" style="margin-top:12px">${nVotes || nPicks
+          ? `目前的 ${S.questions.length} 題共有 <b>${nVotes}</b> 筆作答、<b>${nPicks}</b> 次抽點。套用後會先封存，之後在「回顧與匯出」看得到、也能匯出；新題組從第 1 題開始並開放作答。`
+          : '目前還沒有任何作答，套用後直接換上新題組，從第 1 題開始。'}
+          課堂代碼、QR code、已進場的學生${S.roster?'和名單':''}都不變，學生不用重新掃描，手機會自動跳到新題組。</div>
+      </div>
+      <div id="deck3"><div class="empty" style="padding:24px">先在上面選一個題組來源，選好後可以在這裡預覽與修改。</div></div>
+      <div class="err" id="swErr"></div>
+    </div></div>`;
+    const $ = id => document.getElementById(id);
+    const close = ()=>{ if(ed) ed.destroy(); editingDeck = false; $ov.innerHTML = ''; renderConsole(); };
+    const drawSrc = ()=>{
+      $('swSrc').innerHTML = sources.map(x=>`<button class="start ${x===cur?'on':''}" data-sw="${cvEsc(x.id)}"><b>${cvEsc(x.name)}</b><span>${cvEsc(x.sub)}</span></button>`).join('');
+      $ov.querySelectorAll('[data-sw]').forEach(b=> b.onclick = ()=> use(sources.find(x=>x.id===b.dataset.sw)));
+    };
+    const use = src=>{
+      if(cur && cur !== src && !confirm(`改用「${src.name}」？下面編輯器裡的修改會被取代。`)) return;
+      cur = src; drawSrc();
+      if(src.title && $('swTitle').value === S.title) $('swTitle').value = src.title;
+      if(ed) ed.destroy();
+      ed = mountEditor($('deck3'), src.questions, { title: ()=> $('swTitle').value });
+      $('swApply').disabled = false;
+    };
+    drawSrc();
+    $('swCancel').onclick = close;
+    $('swFile').onclick = async ()=>{
+      const text = await pickFile('.json,application/json'); if(text==null) return;
+      try{ const t = parseImport(text); const src = { id:'file'+Date.now(), name:`匯入：${t.name}`, sub:`${t.questions.length} 題`, title:t.title, questions:t.questions };
+        sources.push(src); use(src); }
+      catch(e){ $('swErr').textContent = '無法匯入：' + errText(e.message); }
+    };
+    if(viaToken){
+      const [tpls, list] = await Promise.all([loadTemplates(), tcall('cv_t_sessions', {}).catch(()=>[])]);
+      if(g !== GEN || !editingDeck || !$('swSrc')) return;
+      tpls.forEach(t=> sources.push({ id:t.id, name:t.name, sub:`${t.mine===false?'共用・'+(t.owner||''):'我的範本'}・${t.questions.length} 題`, title:t.title, questions:t.questions }));
+      drawSrc();
+      classes = list.filter(c=> c.code !== S.code);
+      const sel = $('swClass');
+      sel.innerHTML += classes.map(c=>`<option value="${cvEsc(c.code)}">${cvEsc(c.title)}（${cvEsc(c.code)}・${cvEsc(day(c.created_at))}・${c.questions} 題）</option>`).join('');
+      sel.onchange = async ()=>{
+        const code = sel.value; if(!code) return; sel.value = '';
+        try{ const st = await cvRpc('cv_admin_state', { p_code: code, p_key: TOKEN });
+          const src = { id:'class-'+code, name:`複製「${st.title}」`, sub:`${code}・${st.questions.length} 題`, title:st.title, questions: plainQuestions(st.questions) };
+          const old = sources.findIndex(x=>x.id===src.id); if(old>=0) sources.splice(old,1);
+          sources.push(src); use(src); }
+        catch(e){ $('swErr').textContent = '讀不到那堂課：' + errText(e.message); }
+      };
+    }
+    $('swApply').onclick = async ()=>{
+      if(!ed) return;
+      let qs; try{ qs = ed.read(); }catch(e){ $('swErr').textContent = errText(e.message); return; }
+      if(!confirm(nVotes || nPicks ? `換成新的 ${qs.length} 題？目前的 ${nVotes} 筆作答與 ${nPicks} 次抽點會封存到「回顧與匯出」，這一頁從第 1 題重新開始。` : `換成新的 ${qs.length} 題？`)) return;
+      const btn = $('swApply'); btn.disabled = true;
+      try{ const r = await cvRpc('cv_admin_replace_deck', { p_code: auth.code, p_key: auth.key, p_title: $('swTitle').value, p_questions: qs, p_label: null });
+        ed.destroy(); ed = null; editingDeck = false; $ov.innerHTML = ''; S = null; lastPickIds = new Set(); lastSeqSeen = null;
+        toast(r.archived ? `已換上新題組，舊的 ${r.votes} 筆作答已封存` : '已換上新題組'); await load(); }
+      catch(e){ $('swErr').textContent = '無法套用：' + errText(e.message); btn.disabled = false; }
+    };
+  }
+
+  function bigQrHtml(S, closable){
+    return `<div class="bigqr"><div>
+      ${closable?'<button class="btn close" id="bqClose">收起 QR code</button>':''}
+      <div class="t">${cvEsc(S.title)}</div>
+      <div class="qr" id="bigqr"></div>
+      <div class="code">${cvEsc(S.code)}</div>
+      <div class="url">${cvEsc(studentUrl(S.code))}</div>
+      <div class="count" style="font-size:20px">已進場 <b>${S.members.length}</b> 人</div></div></div>`;
+  }
+
+  function renderConsole(){
+    if(!S || !S.questions.length) return;
+    const q = curQ(), round = S.round, isCamps = q.kind === 'camps', D = disp(S), ended = !!S.ended_at;
+    document.title = `${S.code}｜${S.title}｜主控台`;
+    if(lastSeqSeen !== round){ pickRole = 0; lastSeqSeen = round; }
+    if(peekRound !== round || !S.is_open){ peek = false; peekRound = round; }
+    if(pickRole >= q.roles.length) pickRole = 0;
+    const votes = S.votes.filter(v=>v.round===round);
+    const total = votes.length, members = S.members.length;
+    const picks = S.picks.filter(p=>p.round===round);
+    const newIds = picks.filter(p=>!lastPickIds.has(p.id)).map(p=>p.id);
+    lastPickIds = new Set(picks.map(p=>p.id));
+    const viaToken = auth.key === TOKEN;
+    const RV = rosterView(S);
+
+    const nSilent = isCamps ? 0 : silentPool(S).length;
+    let pickPanel;
+    const isNote = q.kind==='note', noteCm = isNote && !!(q.settings && q.settings.comments);
+    if(isNote && !noteCm){
+      const nLeft = S.members.filter(m=>!S.picks.some(p=>p.round===round && pickDev(p)===m.device)).length;
+      pickPanel = q.roles.map((r,i)=>`<div class="role"><div class="rn">${cvEsc(r)}</div><div class="bs"><button class="any" data-role="${i}" data-choice="none" ${nLeft?'':'disabled'}>從已進場的同學隨機抽（${nLeft}）</button></div></div>`).join('');
+    } else if(q.kind==='matrix' || q.kind==='cloud'){
+      pickPanel = `<div class="role"><div class="rn">抽點角色</div><div class="bs">${q.roles.map((r,i)=>`<button class="rolechip ${i===pickRole?'on':''}" data-rolepick="${i}">${cvEsc(r)}</button>`).join('')}</div>
+        <div class="hint" style="margin-top:8px">${q.kind==='cloud' ? `選好角色後，點文字雲裡的詞，就會從寫了那個詞的同學中抽人。${blindNow(S, D, isCamps) && !peek ? '作答中文字雲先收起，要依詞抽請按「只在這台偷看」。' : ''}` : `選好角色後，點熱度矩陣的格子，就會從選了那一格的同學中抽人。${blindNow(S, D, isCamps) && !peek ? '作答中矩陣先收起，要依格子抽請按「只在這台偷看」。' : ''}`}</div>
+        <div class="bs" style="margin-top:8px"><button class="any" data-role="${pickRole}" data-choice="">從全部作答者抽</button>${nSilent?`<button class="silent" data-role="${pickRole}" data-choice="none" title="有進場、這一題沒作答的同學">未作答（${nSilent}）</button>`:''}</div></div>`;
+    } else if(q.kind==='number'){
+      const slots = [ ...(q.answer!=null ? [['closest','最接近答案']] : []), ['high','估最高'], ['low','估最低'] ];
+      pickPanel = q.roles.map((r,i)=>`<div class="role"><div class="rn">${cvEsc(r)}</div><div class="bs">
+        ${slots.map(([k,l],j)=>`<button style="background:var(--c${j})" data-role="${i}" data-choice="${k}">${l}</button>`).join('')}
+        <button class="any" data-role="${i}" data-choice="">隨機</button>${nSilent?`<button class="silent" data-role="${i}" data-choice="none" title="有進場、這一題沒作答的同學">未作答（${nSilent}）</button>`:''}</div></div>`).join('');
+    } else {
+      pickPanel = q.roles.map((r,i)=>`<div class="role"><div class="rn">${cvEsc(r)}</div><div class="bs">
+        ${q.options.map(o=>`<button style="background:${color(q,o.key)}" data-role="${i}" data-choice="${cvEsc(o.key)}">${isCamps?cvEsc(o.label):'從 '+cvEsc(o.key)+' 抽'}</button>`).join('')}
+        <button class="any" data-role="${i}" data-choice="">${isNote?'從留言的同學抽':'不限'}</button>${nSilent?`<button class="silent" data-role="${i}" data-choice="none" title="有進場、這一題沒作答的同學">${isNote?'沒留言':'未作答'}（${nSilent}）</button>`:''}</div></div>`).join('');
+    }
+    const blind = blindNow(S, D, isCamps);
+    const showRes = resVisible(S, D, isCamps) || (blind && peek);
+    const mainHtml = isNote ? noteHtml(q, votes, true) + (noteCm && !showRes ? `<div class="hint" style="margin-top:12px">${blind?`留言作答中，全班看不到；按「截止留言」後才公布留言牆。<button class="btn sm ghost" id="peek" style="margin-left:8px">只在這台偷看</button>`:'留言牆目前對全班隱藏。'}</div>` : '') + (blind && peek ? `<div class="peekbar" style="margin-top:12px"><span>留言牆只有這台看得到。</span><button class="btn sm" id="peekOff">收起</button></div>` : '')
+      : (blind && peek ? `<div class="peekbar"><span>只有這台看得到，投影畫面和學生都還看不到。</span><button class="btn sm" id="peekOff">收起</button></div>` : '')
+      + (showRes ? resultHtml(S, q, votes, true)
+      : blind ? `<h2>即時結果（作答中，全班看不到）</h2><div class="hiddenres"><div><b>${total}</b>人已作答<div class="hint">按「截止作答」後，投影畫面才會公布結果，避免邊看開票邊投票。</div><button class="btn sm ghost" id="peek" style="margin-top:12px">只在這台偷看</button></div></div>`
+      : `<h2>即時結果（已對全班隱藏）</h2><div class="hiddenres"><div><b>${total}</b>人已作答<div class="hint">按上方「顯示結果」才會在投影畫面上公布票數，避免從眾。</div></div></div>`);
+
+    $app.className = 'wrap';
+    $app.innerHTML = `
+      <div class="top">
+        <div><div class="eyebrow">${viaToken?'<a href="#">← 我的課堂</a>　':''}主控台・課堂代碼 ${cvEsc(S.code)}${help('console','上課中操作')}</div><div class="ctitle">${cvEsc(S.title)}</div></div>
+        <div class="ctrls">
+          <button class="btn" id="scrBtn" title="在另一個視窗打開投影畫面，拖到投影機那一側">開投影畫面 ↗</button>
+          <button class="btn ${D.big_qr?'on':''}" id="qrBtn">大 QR code</button>
+          ${isCamps?'':`<button class="btn ${D.show_results?'':'on'}" id="resBtn" title="${blind?'作答中一律不公布；這個按鈕決定截止後要不要公布':''}">${D.show_results?(blind?'截止後公布 ✓':'隱藏結果'):(blind?'截止後也不公布':'顯示結果')}</button>`}
+          <button class="btn ${D.hide_names?'on':''}" id="names">${D.hide_names?'顯示理由牆姓名':'遮住理由牆姓名'}</button>
+          ${isCamps?'':`<button class="btn ${D.show_reasons?'':'on'}" id="rs">${D.show_reasons?'收起理由牆':'展開理由牆'}</button>`}
+          <details class="menu"><summary class="btn ghost">更多 ▾</summary><div class="mlist">
+            <button id="pvBtn2">以學生視角預覽 ↗</button>
+            <button id="rosterBtn2">學生名單與出席</button>
+            <button id="deckBtn">編輯題組</button>
+            ${ended?'':'<button id="swapBtn">換題組（QR code 不變）</button>'}
+            <a href="#c=${S.code}&view=review${viaToken?'':'&k='+encodeURIComponent(auth.key)}">回顧與匯出</a>
+            <button id="fs">全螢幕</button>
+            <a href="manual.html#blind" target="_blank" rel="noopener">？盲投與公布結果說明</a>
+            <button id="liveBtn">${D.live_results?'改回：作答中隱藏結果':'作答中也即時公布結果'}</button>
+            ${dupGroups(S).length ? `<button id="mergeBtn">合併同名學員（${dupGroups(S).length} 組）</button>` : ''}
+            <hr>
+            ${ended?'<button id="endBtn">重新開啟課堂</button>':'<button id="endBtn" class="red">結束課堂</button>'}
+          </div></details>
+        </div>
+      </div>
+      ${ended ? `<div class="banner"><span>這堂課已於 ${cvEsc(dt(S.ended_at))} 結束，學生不能再加入或作答。</span><button class="btn sm" id="reopen">重新開啟</button></div>` : ''}
+      ${!viaToken && TOKEN===null ? `<div class="banner" style="background:#eef3f8"><span>你正用舊版的管理網址操作。登入後就能在「我的課堂」管理所有課堂。</span><a class="btn sm" href="#" id="toLogin">老師登入</a></div>` : ''}
+      <div class="qnav">
+        <button class="btn dark" id="prev" ${round<=1?'disabled':''}>← 上一題</button>
+        <select id="jump" aria-label="跳到題目">${S.questions.map(x=>`<option value="${x.seq}" ${x.seq===round?'selected':''}>第 ${x.seq} 題${KLABEL[x.kind]?'（'+KLABEL[x.kind]+'）':''}：${cvEsc(x.title)}</option>`).join('')}</select>
+        <button class="btn dark" id="next" ${round>=S.questions.length?'disabled':''}>下一題 →</button>
+        ${isCamps||ended||(isNote&&!noteCm)?'':(S.is_open ? `<button class="btn stop" id="toggle">${isNote?'截止留言':'截止作答'}</button>` : `<button class="btn go" id="toggle">${isNote?'重新開放留言':'重新開放作答'}</button>`)}
+        ${q.kind==='number' && (q.answer!=null || q.answer_text) ? (q.revealed ? `<button class="btn" id="reveal">收回答案</button>` : `<button class="btn dark" id="reveal">公布答案</button>`) : ''}
+      </div>
+      <div class="qhead"><h1><span class="kind">${KLABEL[q.kind]||'投票'}</span>${cvEsc(q.title)}</h1>${q.prompt?`<div class="prompt">${cvEsc(q.prompt)}</div>`:''}</div>
+      <div class="grid ${D.hide_names?'hidden-names':''}">
+        <div class="card qrcard">
+          <h2>學生掃描進入課堂</h2>
+          <div class="qr" id="qr"></div>
+          <div class="code">${cvEsc(S.code)}</div>
+          <div class="url">${cvEsc(studentUrl(S.code))}</div>
+          <div class="count">已進場 <b>${members}</b> 人${dupGroups(S).length?`<div class="hint" style="color:var(--accent)">其中 ${dupGroups(S).length} 組同名，可在「更多」合併</div>`:''}<br>${isCamps?'已分派':'這題已答'} <b>${total}</b> 人
+            ${isCamps?'':`<span class="status" style="background:${S.is_open?'var(--ok)':'var(--accent)'}">${ended?'已結束':S.is_open?'作答中':'已截止'}</span>`}
+            ${RV ? `<div class="rs-count"><span>名單 ${RV.people.length} 人</span><span>已到 <b>${RV.here}</b></span><span>未到 <b>${RV.people.length-RV.here}</b></span>${RV.off.length?`<span style="color:var(--accent)">名單外 <b>${RV.off.length}</b></span>`:''}</div>` : ''}</div>
+          <div class="qrtools"><button class="btn sm" id="rosterBtn">${RV?'出席與名單':'套用學生名單'}</button><button class="btn sm ghost" id="pvBtn">以學生視角預覽 ↗</button></div>
+        </div>
+        <div class="card">${mainHtml}</div>
+        <div class="card picks">
+          <h2>抽點${isCamps?'陣營代表':'發言'}</h2>
+          ${pickPanel}
+          ${shuffling ? `<div class="shuffle"><div style="font-size:14px;color:var(--muted)">${cvEsc(shuffling.role)}</div><span id="shuf">${cvEsc(shuffling.text)}</span></div>` : ''}
+          ${picks.slice().reverse().map(p=>`<div class="pk ${p.done?'done':''} ${newIds.includes(p.id)?'new':''}">
+            <div class="r">${cvEsc(p.role)}</div>
+            <div class="nm">${cvEsc(p.name)}</div>
+            ${pickInfoHtml(RV, S, p)}
+            ${chipHtml(q, p)}
+            ${p.reason?`<div class="rs">「${cvEsc(p.reason)}」</div>`:''}
+            <div class="act">
+              <button class="btn sm" data-pk="${p.id}" data-a="${p.done?'undone':'done'}">${p.done?'取消已發言':'已發言'}</button>
+              <button class="btn sm danger" data-pk="${p.id}" data-a="delete">撤回（不在場）</button>
+            </div></div>`).join('') || `<div class="empty">${isCamps?'先分派陣營，再從各陣營抽代表。':'還沒有抽點。可以每個選項各抽一位，讓不同角色的視角對照。'}</div>`}
+        </div>
+      </div>
+      ${(!isCamps && (!isNote || noteCm) && D.show_reasons && showRes) ? `<div class="card reasons ${D.hide_names?'hidden-names':''}">${wallHtml(q, votes, true)}</div>` : ''}
+      ${D.big_qr ? bigQrHtml(S, true) : ''}`;
+
+    qrInto(document.getElementById('qr'), studentUrl(S.code));
+    if(D.big_qr) qrInto(document.getElementById('bigqr'), studentUrl(S.code));
+    const $ = id => document.getElementById(id);
+    $('prev').onclick = ()=> goto(round-1);
+    $('next').onclick = ()=> goto(round+1);
+    $('jump').onchange = e=> goto(+e.target.value);
+    if($('toggle')) $('toggle').onclick = ()=> act('cv_admin_set', { p_is_open: !S.is_open, p_round: null }, S.is_open ? '已截止' : '已重新開放');
+    $('deckBtn').onclick = ()=>{ $('deckBtn').closest('details').open=false; openDeckEditor(); };
+    if($('swapBtn')) $('swapBtn').onclick = ()=>{ $('swapBtn').closest('details').open=false; openSwapDeck(); };
+    $('pvBtn').onclick = ()=> openPreview(S.code);
+    $('pvBtn2').onclick = ()=>{ $('pvBtn2').closest('details').open=false; openPreview(S.code); };
+    $('rosterBtn').onclick = openRosterPanel;
+    $('rosterBtn2').onclick = ()=>{ $('rosterBtn2').closest('details').open=false; openRosterPanel(); };
+    $('scrBtn').onclick = ()=> openScreen(S.code, auth.key);
+    $('qrBtn').onclick = ()=> setDisplay({ big_qr: !D.big_qr });
+    if($('bqClose')) $('bqClose').onclick = ()=> setDisplay({ big_qr: false });
+    if($('resBtn')) $('resBtn').onclick = ()=> setDisplay({ show_results: !D.show_results });
+    $('names').onclick = ()=> setDisplay({ hide_names: !D.hide_names });
+    if($('rs')) $('rs').onclick = ()=> setDisplay({ show_reasons: !D.show_reasons });
+    $('liveBtn').onclick = ()=>{ $('liveBtn').closest('details').open=false; if(!D.live_results && !confirm('改成作答中也即時公布？還沒作答的同學會先看到大家的選擇，可能影響他們的判斷。')) return; setDisplay({ live_results: !D.live_results }); };
+    if($('peek')) $('peek').onclick = ()=>{ peek = true; peekRound = round; renderConsole(); };
+    if($('peekOff')) $('peekOff').onclick = ()=>{ peek = false; renderConsole(); };
+    if($('mergeBtn')) $('mergeBtn').onclick = ()=>{ $('mergeBtn').closest('details').open=false; mergeNames(load); };
+    $('fs').onclick = ()=>{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+    $('endBtn').onclick = ()=>{ if(ended){ act('cv_admin_end', { p_ended:false }, '已重新開啟，記得開放作答'); } else if(confirm('結束這堂課？學生將不能再加入或作答。之後可以在「我的課堂」重新開啟。')) act('cv_admin_end', { p_ended:true }, '課堂已結束'); };
+    if($('reopen')) $('reopen').onclick = ()=> act('cv_admin_end', { p_ended:false }, '已重新開啟，記得開放作答');
+    if($('toLogin')) $('toLogin').onclick = e=>{ e.preventDefault(); stopAll(); renderLogin('', '#c=' + S.code); };
+    if($('assign')) $('assign').onclick = ()=> act('cv_admin_assign_camps', { p_reset: false }, r=>`已分派 ${r.assigned} 人`);
+    if($('reassign')) $('reassign').onclick = ()=>{ if(confirm('全部重新分派？目前的陣營名單和這一題的抽點都會清掉。')) act('cv_admin_assign_camps', { p_reset: true }, r=>`已重新分派 ${r.assigned} 人`); };
+    document.querySelectorAll('[data-move]').forEach(s=> s.onchange = ()=>{ if(s.value) act('cv_admin_move_vote', { p_vote: s.dataset.move, p_choice: s.value }, '已換陣營'); });
+    document.querySelectorAll('[data-role]').forEach(b=> b.onclick = ()=> drawPick(q.roles[+b.dataset.role], b.dataset.choice || null));
+    document.querySelectorAll('[data-rolepick]').forEach(b=> b.onclick = ()=>{ pickRole = +b.dataset.rolepick; renderConsole(); });
+    document.querySelectorAll('[data-cell]').forEach(td=> td.onclick = ()=> drawPick(q.roles[pickRole] || q.roles[0], td.dataset.cell));
+    if($('reveal')) $('reveal').onclick = ()=> act('cv_admin_reveal', { p_revealed: !q.revealed }, q.revealed ? '已收回答案' : '已公布答案');
+    document.querySelectorAll('[data-pk]').forEach(b=> b.onclick = ()=> act('cv_admin_pick_update', { p_pick: b.dataset.pk, p_action: b.dataset.a }));
+    document.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=>{ if(confirm('刪除這一筆作答？')) act('cv_admin_delete_vote', { p_vote: b.dataset.del }, '已刪除'); });
+    renderRosterPanel();
+  }
+  function startConsole(){
+    lastPickIds = new Set(); lastSeqSeen = null;
+    try{ bc = new BroadcastChannel('cv-' + auth.code); }catch(e){ bc = null; }
+    $app.className = 'wrap';
+    $app.innerHTML = '<div style="padding:60px;text-align:center;color:var(--muted)">載入中…</div>';
+    load();
+    timer = setInterval(()=>{ if(!shuffling && !editingDeck && !document.hidden) load(); }, 2000);
+  }
+
+  // ---------- 投影畫面 ----------
+  let scrSeen = null, scrSpin = null, scrReveal = null;
+  function renderScreen(){
+    if(!S || !S.questions.length) return;
+    const q = curQ(), D = disp(S), isCamps = q.kind==='camps';
+    document.title = `${S.title}｜投影畫面`;
+    const votes = S.votes.filter(v=>v.round===S.round);
+    const picks = S.picks.filter(p=>p.round===S.round);
+    const blind = blindNow(S, D, isCamps);
+    const showRes = resVisible(S, D, isCamps);
+    const latest = picks.length ? picks[picks.length-1] : null;
+    let pickBig = '';
+    if(scrSpin){ pickBig = `<div class="pkbig spin"><div class="r">${cvEsc(scrSpin.role||'抽點中')}</div><div class="nm" id="spinName">${cvEsc(scrSpin.text||'…')}</div></div>`; }
+    else if(latest){ pickBig = `<div class="pkbig ${latest.id===scrReveal?'pk new':''}" style="border:0;padding:10px 0 4px"><div class="r">${cvEsc(latest.role)}</div><div class="nm">${cvEsc(latest.name)}</div>${blind?'':chipHtml(q, latest)}${!blind && latest.reason?`<div class="rs">「${cvEsc(latest.reason)}」</div>`:''}</div>`; }
+    const others = scrSpin ? picks.slice().reverse() : picks.slice(0,-1).reverse();
+    $app.className = 'wrap scr';
+    $app.innerHTML = `
+      <div class="shead">
+        <div style="min-width:0">
+          <div class="hint" style="font-size:15px">${cvEsc(S.title)}｜第 ${S.round} / ${S.questions.length} 題${S.ended_at?'｜課堂已結束':(!isCamps && !S.is_open?'｜已截止作答':'')}</div>
+          <h1><span class="kind">${KLABEL[q.kind]||'投票'}</span>${cvEsc(q.title)}</h1>
+          ${q.prompt?`<div class="prompt">${cvEsc(q.prompt)}</div>`:''}
+        </div>
+        <div class="sqr"><div class="qr" id="qr"></div><div class="code">${cvEsc(S.code)}</div><div class="n">已進場 ${S.members.length} 人・${isCamps?'已分派':'已答'} ${votes.length} 人</div></div>
+      </div>
+      <div class="sgrid2 ${D.hide_names?'hidden-names':''}">
+        <div class="card">${(showRes || q.kind==='note') ? resultHtml(S, q, votes, false) : `<div class="hiddenres"><div><b>${votes.length}</b><div style="font-size:22px">人已作答</div><div class="hint" style="font-size:15px">${blind?'作答中，截止後公布結果':'結果稍後公布'}</div></div></div>`}</div>
+        <div class="card"><h2>抽點${isCamps?'陣營代表':'發言'}</h2>
+          ${pickBig || `<div class="empty" style="font-size:16px">老師抽點後，被抽中的同學會出現在這裡。</div>`}
+          ${others.map(p=>`<div class="pksmall"><span><span class="who">${cvEsc(p.name)}</span>　<span style="color:var(--muted)">${cvEsc(p.role)}</span></span><span>${p.done?'✓ 已發言':''}</span></div>`).join('')}
+        </div>
+      </div>
+      ${(!isCamps && (q.kind!=='note' || (q.settings && q.settings.comments)) && D.show_reasons && showRes) ? `<div class="card reasons ${D.hide_names?'hidden-names':''}">${wallHtml(q, votes, false)}</div>` : ''}
+      ${D.big_qr ? bigQrHtml(S, false) : ''}
+      <button class="btn fsbtn" id="fs">全螢幕</button>`;
+    qrInto(document.getElementById('qr'), studentUrl(S.code));
+    if(D.big_qr) qrInto(document.getElementById('bigqr'), studentUrl(S.code));
+    document.getElementById('fs').onclick = ()=>{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+  }
+  function spin(names, role, ms){
+    if(scrSpin && scrSpin.timer) clearTimeout(scrSpin.timer);
+    scrSpin = { role, text:'', names, until: Date.now() + (ms||6000) };
+    const tick = ()=>{
+      if(!scrSpin) return;
+      scrSpin.text = names[Math.floor(Math.random()*names.length)] || '…';
+      const el = document.getElementById('spinName'); if(el) el.textContent = scrSpin.text; else renderScreen();
+      if(Date.now() < scrSpin.until) scrSpin.timer = setTimeout(tick, 70); else { scrSpin = null; renderScreen(); }
+    };
+    renderScreen(); tick();
+  }
+  async function loadScreen(){
+    try{
+      const g = GEN;
+      const s = await loadState(); if(g!==GEN) return;
+      const picks = s.picks.map(p=>p.id);
+      const fresh = scrSeen ? s.picks.filter(p=>!scrSeen.has(p.id) && p.round===s.round) : [];
+      scrSeen = new Set(picks);
+      const changed = JSON.stringify(s) !== JSON.stringify(S);
+      S = s;
+      if(fresh.length){
+        const p = fresh[fresh.length-1];
+        const finish = ()=>{ if(scrSpin && scrSpin.timer) clearTimeout(scrSpin.timer); scrSpin = null; scrReveal = p.id; renderScreen(); };
+        if(scrSpin){ setTimeout(finish, Math.max(0, Math.min(600, scrSpin.until - Date.now()))); return; }
+        const voted = new Set(s.votes.filter(v=>v.round===s.round).map(v=>v.device));
+        const names = p.slot==='none' ? s.members.filter(m=>!voted.has(m.device)).map(m=>m.name) : s.votes.filter(v=>v.round===s.round).map(v=>v.name);
+        spin(names.length?names:[p.name], p.role, 1300); setTimeout(finish, 1300); return;
+      }
+      if(changed && !scrSpin) renderScreen();
+    }catch(e){ authFail(e); }
+  }
+  function startScreen(){
+    scrSeen = null; scrSpin = null; scrReveal = null;
+    document.body.className = 'screen';
+    try{ bc = new BroadcastChannel('cv-' + auth.code); bc.onmessage = e=>{ if(e.data && e.data.type==='shuffle') spin(e.data.names||[], e.data.role, 6000); }; }catch(e){ bc = null; }
+    $app.innerHTML = '<div style="padding:60px;text-align:center;color:var(--muted)">載入中…</div>';
+    loadScreen();
+    timer = setInterval(()=>{ if(!document.hidden) loadScreen(); }, 1500);
+    let idleT; const wake = ()=>{ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(()=>document.body.classList.add('idle'), 3000); };
+    document.onmousemove = wake; wake();
+  }
+
+  // ---------- 回顧與匯出 ----------
+  let ARCH = [];
+  function archiveHtml(a, i){
+    const A = a.data, picksOf = seq=> (A.picks||[]).filter(p=>p.round===seq);
+    const PS = { members: A.members||[], votes: A.votes||[], picks: A.picks||[], questions: A.questions||[] };
+    return `<details class="card rvq arch"><summary><b>${cvEsc(a.label||A.title)}</b>　<span class="hint">${cvEsc(dt(a.created_at, true))} 封存・${PS.questions.length} 題・作答 ${PS.votes.length} 筆・抽點 ${PS.picks.length} 次</span></summary>
+      <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn sm" data-arx="csv" data-i="${i}">匯出作答明細 CSV</button><button class="btn sm" data-arx="pick" data-i="${i}">匯出抽點紀錄 CSV</button><button class="btn sm" data-arx="json" data-i="${i}">匯出完整 JSON</button></div>
+      ${PS.questions.map(q=>{ const votes = PS.votes.filter(v=>v.round===q.seq), picks = picksOf(q.seq);
+        if(!votes.length && !picks.length) return `<div class="sub" style="margin:8px 0">第 ${q.seq} 題｜${cvEsc(q.title)}：沒有使用</div>`;
+        return `<div class="arq"><h3 style="font-size:16px">第 ${q.seq} 題｜${cvEsc(q.title)}</h3><div class="cols"><div>${votes.length ? resultHtml(PS, q, votes, 'review') : '<div class="empty">沒有作答。</div>'}</div>
+          <div><h2>抽點發言</h2>${picks.length ? `<div class="plist">${picks.map(p=>`<div><b>${cvEsc(p.name)}</b>　${cvEsc(p.role)}　${chipHtml(q,p)}${p.done?'　✓':''}</div>`).join('')}</div>` : '<div class="empty">沒有抽點。</div>'}</div></div></div>`; }).join('')}
+    </details>`;
+  }
+  async function startReview(){
+    $app.className = 'wrap narrow';
+    $app.innerHTML = '<div style="padding:60px;text-align:center;color:var(--muted)">載入中…</div>';
+    const g = GEN;
+    try{ const s = await loadState(); if(g!==GEN) return; S = s; }catch(e){ if(!authFail(e)) $app.innerHTML = `<div class="err">讀取失敗：${cvEsc(errText(e.message))}</div>`; return; }
+    try{ ARCH = await cvRpc('cv_admin_archives', { p_code: auth.code, p_key: auth.key }); }catch(e){ ARCH = []; }
+    if(g!==GEN) return;
+    renderReview();
+  }
+  function renderReview(){
+    const viaToken = auth.key === TOKEN;
+    document.title = `${S.title}｜回顧與匯出`;
+    const byDev = new Map(S.members.map(m=>[m.device, m]));
+    const answered = d => S.votes.filter(v=>v.device===d && S.questions.find(q=>q.seq===v.round && q.kind!=='camps')).length;
+    const voteQs = S.questions.filter(q=>q.kind!=='camps');
+    const consoleHref = `#c=${S.code}${viaToken?'':'&k='+encodeURIComponent(auth.key)}`;
+    const RV = rosterView(S), rcols = RV ? (RV.r.columns||[]) : [], gl = RV ? (RV.r.group_label||'組別') : '';
+    const personOfDev = d=> RV && RV.byPid.get(RV.pidOfDev.get(d));
+    const extraOf = d=>{ if(!RV) return []; const p = personOfDev(d); return [p ? (p.group||'') : '', ...rcols.map(c=> p ? ((p.info||{})[c]||'') : ''), p ? '名單上' : '名單外']; };
+    const extraHead = RV ? [gl, ...rcols, '名單狀態'] : [];
+    const absent = RV ? RV.people.filter(p=>!RV.devOf.has(p.id)) : [];
+    $app.innerHTML = (viaToken ? navHtml('home') : '') + `
+      <div class="rv-head"><div>
+          <div class="hint">回顧與匯出・課堂代碼 ${cvEsc(S.code)}</div>
+          <h1>${cvEsc(S.title)}</h1>
+          <div class="hint">${cvEsc(day(S.created_at))} 開課${S.ended_at?`，${cvEsc(dt(S.ended_at))} 結束`:'，尚未結束'}</div></div>
+        <div class="noprint" style="display:flex;gap:8px;flex-wrap:wrap">${dupGroups(S).length?`<button class="btn danger" id="rvMerge">合併同名學員（${dupGroups(S).length} 組）</button>`:''}<a class="btn" href="${consoleHref}">打開主控台</a>${viaToken?`<a class="btn" href="#new&from=${S.code}">複製題組，開新課堂</a>`:''}</div></div>
+      <div class="rv-stats">
+        <div><span>出席</span><b>${S.members.length}</b> 人${RV?`<span style="display:block;font-size:12px">名單 ${RV.people.length} 人，未到 ${absent.length}</span>`:''}</div>
+        <div><span>題數</span><b>${S.questions.length}</b></div>
+        <div><span>作答筆數</span><b>${S.votes.filter(v=>voteQs.some(q=>q.seq===v.round)).length}</b></div>
+        <div><span>抽點發言</span><b>${S.picks.length}</b> 次</div>
+        <div><span>填寫理由</span><b>${S.votes.filter(v=>v.reason).length}</b> 則</div>
+      </div>
+      <h2 style="margin:26px 0 0;font-size:18px">匯出</h2>
+      <div class="exports">
+        <button id="ex1"><b>作答明細 CSV</b><span>一筆作答一列：題號、姓名、選擇或估算、理由、時間</span></button>
+        <button id="ex2"><b>學生總表 CSV</b><span>一位學生一列，每題一欄，加上作答題數與被抽點次數，方便評分</span></button>
+        <button id="ex3"><b>抽點紀錄 CSV</b><span>誰在哪一題以什麼角色發言、是否已發言</span></button>
+        <button id="ex4"><b>完整備份 JSON</b><span>整堂課的題組與資料，可以匯入成範本</span></button>
+        ${viaToken?'<button id="ex5"><b>題組另存為範本</b><span>下次開課直接套用這一套題目</span></button>':''}
+        <button id="ex6"><b>列印或存成 PDF</b><span>用瀏覽器列印這一頁</span></button>
+      </div>
+      ${S.questions.map(q=>{
+        const votes = S.votes.filter(v=>v.round===q.seq), picks = S.picks.filter(p=>p.round===q.seq);
+        const reasons = votes.filter(v=>v.reason);
+        if(!votes.length && !picks.length) return `<div class="card rvq" style="padding:12px 16px"><h3 style="font-size:16px"><span class="kb k-${q.kind}" style="vertical-align:2px;margin-right:6px">${KSHORT[q.kind]}</span>第 ${q.seq} 題｜${cvEsc(q.title)}</h3><div class="sub" style="margin:4px 0 0">這一題沒有使用（沒有作答或抽點）</div></div>`;
+        return `<div class="card rvq"><h3><span class="kb k-${q.kind}" style="vertical-align:3px;margin-right:6px">${KSHORT[q.kind]}</span>第 ${q.seq} 題｜${cvEsc(q.title)}</h3>
+          <div class="sub">${q.kind==='camps'?`分派 ${votes.length} 人`:`作答 ${votes.length} 人`}${q.kind!=='camps'?`（出席 ${S.members.length} 人的 ${S.members.length?Math.round(votes.length*100/S.members.length):0}%）`:''}・抽點 ${picks.length} 次${q.kind==='number' && q.answer!=null ? `・答案 ${fmt(q.answer)} ${cvEsc(q.unit||'')}` : ''}</div>
+          <div class="cols"><div>${votes.length ? resultHtml(S, q, votes, 'review') : '<div class="empty">這一題沒有作答。</div>'}</div>
+            <div><h2>抽點發言</h2>${picks.length ? `<div class="plist">${picks.map(p=>`<div><b>${cvEsc(p.name)}</b>　${cvEsc(p.role)}　${chipHtml(q,p)}${p.done?'　✓':''}${p.reason?`<div class="hint">「${cvEsc(p.reason)}」</div>`:''}</div>`).join('')}</div>` : '<div class="empty">沒有抽點。</div>'}</div></div>
+          ${q.kind!=='camps' && votes.length ? `<details><summary>${q.kind==='number'?'所有估算':'理由'}（${q.kind==='number'?votes.length:reasons.length}）</summary><div style="margin-top:10px">${wallHtml(q, votes, false)}</div></details>` : ''}
+        </div>`; }).join('')}
+      <div class="card rvq"><h3>出席名單（${S.members.length} 人${RV?`，名單 ${RV.people.length} 人、未到 ${absent.length} 人`:''}）</h3>
+        <div class="rs-scroll"><table class="roster" style="margin-top:10px"><tr><th>姓名</th>${RV?`<th>${cvEsc(gl)}</th>${rcols.map(c=>`<th>${cvEsc(c)}</th>`).join('')}`:''}<th>進場時間</th><th>作答題數</th><th>被抽點</th></tr>
+        ${S.members.map(m=>{ const p = personOfDev(m.device); return `<tr><td>${cvEsc(m.name)}${RV && !p ? ' <span class="hint" style="color:var(--accent)">名單外</span>' : ''}</td>${RV?`<td>${cvEsc(p?p.group||'':'')}</td>${rcols.map(c=>`<td>${cvEsc(p?((p.info||{})[c]||''):'')}</td>`).join('')}`:''}<td>${cvEsc(dt(m.joined_at))}</td><td>${answered(m.device)} / ${voteQs.length}</td><td>${S.picks.filter(p=>pickDev(p)===m.device).length}</td></tr>`; }).join('')}
+        ${absent.map(p=>`<tr style="color:var(--muted)"><td>${cvEsc(p.name)} <span class="hint">未到</span></td><td>${cvEsc(p.group||'')}</td>${rcols.map(c=>`<td>${cvEsc((p.info||{})[c]||'')}</td>`).join('')}<td>—</td><td>—</td><td>—</td></tr>`).join('')}
+        </table></div></div>
+      ${ARCH.length ? `<h2 style="margin:26px 0 0;font-size:18px">先前換掉的題組（${ARCH.length}）</h2><div class="hint">上課中用「換題組」換下來的題組與作答，點開可以看結果或匯出。</div>${ARCH.map(archiveHtml).join('')}` : ''}`;
+    if(viaToken) bindNav();
+    const base = `${S.code}_${safeName(S.title)}`;
+    const qOf = seq => S.questions.find(q=>q.seq===seq);
+    document.getElementById('ex1').onclick = ()=>{
+      const rows = [['題號','題型','題目','姓名', ...(RV?[gl]:[]), '作答','估算數值','理由','作答時間']];
+      S.questions.forEach(q=> S.votes.filter(v=>v.round===q.seq).forEach(v=>{ const p = personOfDev(v.device); rows.push([q.seq, KSHORT[q.kind], q.title, v.name, ...(RV?[p?p.group||'':'']:[]), q.kind==='number'?'':answerText(q,v), q.kind==='number'?v.num:'', v.reason||'', dt(v.at, true)]); }));
+      download(base + '_作答明細.csv', csv(rows));
+    };
+    document.getElementById('ex2').onclick = ()=>{
+      const head = ['姓名', ...extraHead, '進場時間','作答題數','被抽點次數', ...S.questions.map(q=>`Q${q.seq} ${q.title}`)];
+      const rows = [head];
+      S.members.forEach(m=>{
+        const cells = S.questions.map(q=>{ const v = S.votes.find(x=>x.round===q.seq && x.device===m.device); return v ? answerText(q,v) : ''; });
+        const pk = S.picks.filter(p=>pickDev(p)===m.device).length;
+        rows.push([m.name, ...extraOf(m.device), dt(m.joined_at, true), answered(m.device), pk, ...cells]);
+      });
+      absent.forEach(p=> rows.push([p.name, p.group||'', ...rcols.map(c=>(p.info||{})[c]||''), '未到', '', 0, 0, ...S.questions.map(()=> '')]));
+      download(base + '_學生總表.csv', csv(rows));
+    };
+    document.getElementById('ex3').onclick = ()=>{
+      const rows = [['題號','題目','角色','姓名', ...extraHead.slice(0, -1),'抽點條件','當時的作答','理由','已發言','抽點時間']];
+      S.picks.forEach(p=>{ const q = qOf(p.round) || {}; rows.push([p.round, q.title||'', p.role, p.name, ...(RV ? extraOf(pickDev(p)).slice(0, -1) : []), q.kind ? slotLabel(q, p.slot) : '', q.kind ? answerText(q, p) : '', p.reason||'', p.done?'是':'', dt(p.at, true)]); });
+      download(base + '_抽點紀錄.csv', csv(rows));
+    };
+    document.getElementById('ex4').onclick = ()=>{
+      const data = { format:'classvote-session', version:1, exported_at:new Date().toISOString(), name:S.title, title:S.title, questions: plainQuestions(S.questions),
+        session:{ code:S.code, title:S.title, created_at:S.created_at, ended_at:S.ended_at, questions:S.questions, roster:S.roster||null,
+          members:S.members.map(m=>({ name:m.name, joined_at:m.joined_at, id:m.device.slice(0,8), roster_id:m.pid||null })),
+          answers:S.votes.map(v=>({ q:v.round, name:v.name, id:v.device.slice(0,8), choice:v.choice, answers:v.answers, num:v.num, reason:v.reason, at:v.at })),
+          picks:S.picks.map(p=>({ q:p.round, role:p.role, name:p.name, slot:p.slot, done:p.done, at:p.at })) } };
+      download(base + '_完整備份.json', JSON.stringify(data, null, 2), 'application/json');
+    };
+    const rm = document.getElementById('rvMerge'); if(rm) rm.onclick = ()=> mergeNames(async ()=>{ S = await loadState(); renderReview(); });
+    const e5 = document.getElementById('ex5'); if(e5) e5.onclick = ()=> saveAsTemplate(S.title, plainQuestions(S.questions), S.title);
+    document.querySelectorAll('[data-arx]').forEach(b=> b.onclick = ()=>{
+      const a = ARCH[+b.dataset.i], A = a.data, qOf2 = seq=> (A.questions||[]).find(q=>q.seq===seq) || {};
+      const nm = `${S.code}_封存_${safeName(a.label||A.title)}`;
+      if(b.dataset.arx==='csv'){ const rows = [['題號','題型','題目','姓名','作答','估算數值','理由','作答時間']];
+        (A.questions||[]).forEach(q=> (A.votes||[]).filter(v=>v.round===q.seq).forEach(v=> rows.push([q.seq, KSHORT[q.kind], q.title, v.name, q.kind==='number'?'':answerText(q,v), q.kind==='number'?v.num:'', v.reason||'', dt(v.at, true)])));
+        download(nm + '_作答明細.csv', csv(rows)); }
+      if(b.dataset.arx==='pick'){ const rows = [['題號','題目','角色','姓名','抽點條件','當時的作答','理由','已發言','抽點時間']];
+        (A.picks||[]).forEach(p=>{ const q = qOf2(p.round); rows.push([p.round, q.title||'', p.role, p.name, q.kind ? slotLabel(q, p.slot) : '', q.kind ? answerText(q, p) : '', p.reason||'', p.done?'是':'', dt(p.at, true)]); });
+        download(nm + '_抽點紀錄.csv', csv(rows)); }
+      if(b.dataset.arx==='json') download(nm + '.json', JSON.stringify({ format:'classvote-archive', version:1, label:a.label, archived_at:a.created_at, name:A.title, title:A.title, questions: plainQuestions(A.questions||[]), data:A }, null, 2), 'application/json');
+    });
+    document.getElementById('ex6').onclick = ()=>{ document.querySelectorAll('.rvq details, details.rvq').forEach(d=>d.open=true); window.print(); };
+  }
+
+  // ---------- 路由 ----------
+  // ---------- 帳號管理（管理者） ----------
+  function randomPw(){ const a='abcdefghjkmnpqrstuvwxyz23456789'; let s=''; const r=new Uint32Array(10); crypto.getRandomValues(r); r.forEach(x=>s+=a[x%a.length]); return s; }
+  async function renderAccounts(){
+    document.title = '帳號管理｜課堂互動';
+    $app.className = 'wrap';
+    if(!isAdmin()){ location.hash = ''; return; }
+    $app.innerHTML = navHtml('acct') + `<div class="empty" style="padding:40px;text-align:center">載入中…</div>`; bindNav();
+    const g = GEN;
+    let list;
+    try{ list = await tcall('cv_t_teachers', {}); if(g!==GEN) return; }catch(e){ if(g!==GEN) return; if(TOKEN) $app.innerHTML = navHtml('acct') + `<div class="err">讀取失敗：${cvEsc(errText(e.message))}</div>`; return; }
+    const stat = t => !t.active ? '<span class="pill arch">已停用</span>' : t.locked ? '<span class="pill end">暫時鎖住</span>' : t.must_change ? '<span class="pill end">待改初始密碼</span>' : '<span class="pill live">使用中</span>';
+    $app.innerHTML = navHtml('acct') + `
+      <div class="hbar"><h1>帳號管理${help('admin','帳號管理')}</h1><div class="filters"><button class="btn dark" id="addT">＋ 新增老師</button></div></div>
+      <div class="hint" style="margin:-6px 0 14px">每位老師只看得到自己的課堂、範本與學生名單；管理者看得到所有老師的課堂與學生作答。老師忘記密碼時，在這裡按「重設密碼」，對方下次登入要再改成自己的密碼。</div>
+      <table class="acct"><thead><tr><th>名稱</th><th>帳號</th><th>狀態</th><th>課堂</th><th>範本</th><th>最後登入</th><th></th></tr></thead><tbody>
+      ${list.map(t=>`<tr><td><b>${cvEsc(t.name)}</b>${t.role==='admin'?' <span class="owner">管理者</span>':''}${ME&&t.id===ME.id?' <span class="hint">（你）</span>':''}</td>
+        <td>${cvEsc(t.login)}</td><td>${stat(t)}</td><td>${t.sessions}</td><td>${t.templates}</td><td>${t.last_login_at?cvEsc(dt(t.last_login_at,true)):'<span class="hint">還沒登入過</span>'}</td>
+        <td><div class="acts"><button class="btn sm" data-ac="name" data-id="${t.id}">改名稱</button><button class="btn sm" data-ac="pw" data-id="${t.id}">重設密碼</button>
+          ${ME&&t.id===ME.id ? '' : t.active ? `<button class="btn sm danger" data-ac="off" data-id="${t.id}">停用</button>` : `<button class="btn sm" data-ac="on" data-id="${t.id}">重新啟用</button>`}</div></td></tr>`).join('')}
+      </tbody></table>`;
+    bindNav();
+    const byId = id => list.find(t=>t.id===id);
+    const save = args => tcall('cv_t_teacher_save', Object.assign({ p_id:null, p_login:null, p_name:null, p_password:null, p_active:null }, args));
+    const showLogin = async (title, t, pw) => {
+      const url = location.href.split('#')[0];
+      const text = `課堂互動老師頁：${url}\n帳號：${t}\n初始密碼：${pw}\n第一次登入後請改成自己的密碼。`;
+      await ask({ title, ok:'複製並關閉', text:`請私下把下面這段傳給對方（不要貼在公開群組）：<pre style="white-space:pre-wrap;background:#f6f6f6;padding:10px;border-radius:8px;font-size:13px" id="loginInfo">${cvEsc(text)}</pre>` });
+      try{ await navigator.clipboard.writeText(text); toast('已複製'); }catch(e){}
+    };
+    document.getElementById('addT').onclick = async ()=>{
+      const pw = randomPw();
+      const v = await ask({ title:'新增老師', ok:'建立帳號', text:'對方第一次登入時，會被要求把初始密碼改成自己的密碼。',
+        fields:[{id:'login',label:'帳號（建議用對方的 Email）'},{id:'name',label:'顯示名稱（例如：王小明老師）'},{id:'pw',label:'初始密碼（至少 8 個字，已幫你產生）',value:pw}] });
+      if(!v) return;
+      try{ await save({ p_login:v.login, p_name:v.name, p_password:v.pw }); await showLogin('帳號已建立', v.login.trim().toLowerCase(), v.pw); renderAccounts(); }
+      catch(e){ toast('無法建立：'+errText(e.message)); }
+    };
+    document.querySelectorAll('[data-ac]').forEach(b=> b.onclick = async ()=>{
+      const t = byId(b.dataset.id), a = b.dataset.ac;
+      try{
+        if(a==='name'){ const v = await ask({ title:'改名稱', ok:'儲存', fields:[{id:'name',label:'顯示名稱',value:t.name}] }); if(!v) return; await save({ p_id:t.id, p_name:v.name }); toast('已更改'); if(ME && t.id===ME.id){ ME.name = v.name.trim(); store.set('cv_me', ME); } }
+        if(a==='pw'){ const self = ME && t.id===ME.id; const pw = randomPw();
+          const v = await ask({ title:`重設「${t.name}」的密碼`, ok:'重設', text: self ? '這是你自己的帳號：建議改用右上角「更改密碼」。' : '對方已登入的裝置會全部登出，下次用新的初始密碼登入，並被要求改成自己的密碼。', fields:[{id:'pw',label:'新的初始密碼（至少 8 個字）',value:pw}] });
+          if(!v) return; await save({ p_id:t.id, p_password:v.pw }); if(!self) await showLogin('密碼已重設', t.login, v.pw); else toast('密碼已更改'); }
+        if(a==='off'){ if(!confirm(`停用「${t.name}」？對方會立刻被登出、不能再登入。課堂與範本都會保留，之後可以重新啟用。`)) return; await save({ p_id:t.id, p_active:false }); toast('已停用'); }
+        if(a==='on'){ await save({ p_id:t.id, p_active:true }); toast('已重新啟用'); }
+        renderAccounts();
+      }catch(e){ toast('操作失敗：'+errText(e.message)); }
+    });
+  }
+
+  async function ensureMe(){
+    if(ME || !TOKEN) return;
+    try{ ME = await tcall('cv_t_me', {}); store.set('cv_me', ME); }
+    catch(e){ if(e.message!=='unauthorized') ME = { name:'', login:'', role:'teacher' }; }   // 資料庫還沒更新到 011 時照舊可用
+  }
+  function route(){
+    GEN++;
+    stopAll();
+    window.scrollTo(0,0);
+    const h = new URLSearchParams(location.hash.slice(1));
+    const code = (h.get('c')||'').toUpperCase().trim(), key = h.get('k')||'', view = h.get('view')||'';
+    if(code){
+      const k = key || TOKEN;
+      if(!k){ renderLogin('', location.hash); return; }
+      auth = { code, key: k };
+      if(view==='screen') startScreen(); else if(view==='review') startReview(); else startConsole();
+      return;
+    }
+    if(!TOKEN){ renderLogin(); return; }
+    if(!ME){ const g = GEN; ensureMe().then(()=>{ if(g===GEN && ME) route(); }); if(!ME && TOKEN) { $app.innerHTML = '<div class="empty" style="padding:40px;text-align:center">載入中…</div>'; } return; }
+    if(ME.must_change){ const g = GEN; changePassword(true).then(ok=>{ if(ok && g===GEN) route(); }); return; }
+    if(h.has('accounts')) renderAccounts();
+    else if(h.has('new')) renderNew(h.get('from'), h.get('tpl'), h.get('roster'));
+    else if(h.has('templates')) renderTemplates();
+    else if(h.has('rosters')) renderRosters();
+    else if(h.has('roster')) renderRosterEdit(h.get('roster'));
+    else if(h.has('tpl')) renderTemplateEdit(h.get('tpl'));
+    else renderHome();
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+{
+  "format": "classvote-template",
+  "version": 1,
+  "name": "範例｜新產品定價工作坊",
+  "title": "新產品定價工作坊",
+  "questions": [
+    {
+      "kind": "cloud",
+      "title": "聽到「漲價」，你第一個想到的詞是？",
+      "prompt": "最多寫 3 個詞",
+      "options": [],
+      "roles": [
+        "分享者"
+      ],
+      "settings": {
+        "max_words": 3
+      }
+    },
+    {
+      "kind": "note",
+      "title": "個案背景",
+      "prompt": "",
+      "options": [],
+      "roles": [
+        "提問者"
+      ],
+      "body": "## 背景\n\n某公司的旗艦產品成本上升 **12%**。\n\n- 競品價格：990 元\n- 現有售價：890 元",
+      "settings": {
+        "comments": true
+      }
+    },
+    {
+      "kind": "vote",
+      "title": "你建議怎麼定價？（討論前）",
+      "prompt": "選一個並寫一句理由",
+      "options": [
+        {
+          "key": "A",
+          "label": "維持 890 元",
+          "desc": "吸收成本"
+        },
+        {
+          "key": "B",
+          "label": "調到 990 元",
+          "desc": "跟進競品"
+        },
+        {
+          "key": "C",
+          "label": "推出新規格",
+          "desc": ""
+        }
+      ],
+      "roles": [
+        "正方代表",
+        "反方代表"
+      ]
+    },
+    {
+      "kind": "number",
+      "title": "你估計漲價後的月銷量會掉幾 %？",
+      "prompt": "",
+      "options": [],
+      "roles": [
+        "說明推估"
+      ],
+      "unit": "%",
+      "answer": "8",
+      "answer_text": "去年類似調價掉了 8%",
+      "settings": null
+    },
+    {
+      "kind": "matrix",
+      "title": "三種做法的風險評估",
+      "prompt": "每一列選一個風險高低",
+      "options": [
+        {
+          "key": "L",
+          "label": "低",
+          "desc": ""
+        },
+        {
+          "key": "M",
+          "label": "中",
+          "desc": ""
+        },
+        {
+          "key": "H",
+          "label": "高",
+          "desc": ""
+        }
+      ],
+      "rows": [
+        {
+          "key": "A",
+          "label": "維持售價",
+          "desc": ""
+        },
+        {
+          "key": "B",
+          "label": "調價",
+          "desc": ""
+        },
+        {
+          "key": "C",
+          "label": "新規格",
+          "desc": ""
+        }
+      ],
+      "roles": [
+        "風險分析師"
+      ]
+    },
+    {
+      "kind": "camps",
+      "title": "分陣營辯論",
+      "prompt": "依分到的陣營準備 3 分鐘論點",
+      "options": [
+        {
+          "key": "A",
+          "label": "維持派",
+          "desc": ""
+        },
+        {
+          "key": "B",
+          "label": "調價派",
+          "desc": ""
+        }
+      ],
+      "roles": [
+        "主辯"
+      ]
+    },
+    {
+      "kind": "vote",
+      "title": "你建議怎麼定價？（討論後）",
+      "prompt": "",
+      "options": [
+        {
+          "key": "A",
+          "label": "維持 890 元",
+          "desc": "吸收成本"
+        },
+        {
+          "key": "B",
+          "label": "調到 990 元",
+          "desc": "跟進競品"
+        },
+        {
+          "key": "C",
+          "label": "推出新規格",
+          "desc": ""
+        }
+      ],
+      "roles": [
+        "改變立場的人"
+      ],
+      "compare_to": 3
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>使用手冊｜課堂互動</title>
+<style>
+:root{--ink:#1d1d1f;--muted:#6b6b70;--line:#e3e3e6;--bg:#f6f5f2;--accent:#c4472f;--card:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75;font-size:16px}
+.layout{max-width:1180px;margin:0 auto;padding:20px 16px 80px;display:grid;grid-template-columns:240px 1fr;gap:28px}
+nav.toc{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:14px}
+nav.toc .brand{font-weight:900;font-size:17px;margin-bottom:2px}
+nav.toc .ver{color:var(--muted);font-size:12px;margin-bottom:12px}
+nav.toc a{display:block;text-decoration:none;color:var(--muted);padding:3px 8px;border-radius:8px}
+nav.toc a.h3{padding-left:22px;font-size:13px}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);background:#fff}
+nav.toc .back{display:inline-block;margin-top:14px;border:1.5px solid var(--ink);border-radius:10px;padding:4px 12px;color:var(--ink);font-weight:700}
+main{background:var(--card);border-radius:16px;padding:28px 36px;min-width:0}
+main h1{font-size:28px;margin:0 0 8px}
+main h2{font-size:22px;margin:40px 0 10px;padding-top:10px;border-top:1px solid var(--line)}
+main h3{font-size:18px;margin:26px 0 8px}
+main h1 + p{color:var(--muted)}
+main :target{animation:hl 1.6s ease-out}
+@keyframes hl{0%{background:#fff3c4}100%{background:transparent}}
+main table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0;display:block;overflow-x:auto}
+main th,main td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+main th{background:#fafafa}
+main code{background:#f2f1ee;padding:1px 5px;border-radius:5px;font-size:.92em}
+main pre{position:relative;background:#f7f6f3;border:1px solid var(--line);border-radius:12px;padding:14px 16px;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;max-height:520px;overflow:auto}
+main pre code{background:none;padding:0;font-size:inherit}
+.copy{position:sticky;top:0;float:right;margin:-4px -6px 6px 8px;border:1.5px solid var(--ink);background:#fff;border-radius:8px;padding:3px 10px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+main blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--accent);background:#fbf7f5;color:#4a4a4f}
+main a{color:#2b5c8a}
+.err{color:var(--accent)}
+@media (max-width:860px){ .layout{grid-template-columns:1fr} nav.toc{position:static;max-height:none} main{padding:20px 18px} }
+@media print{ nav.toc{display:none} .layout{display:block} main{padding:0} body{background:#fff} }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" id="toc"><div class="brand">課堂互動 使用手冊</div><div class="ver" id="ver"></div></nav>
+  <main id="doc">載入中…</main>
+</div>
+<script src="vendor/marked-12.0.2.min.js"></script>
+<script src="vendor/purify-3.1.6.min.js"></script>
+<script src="config.js"></script>
+<script>
+(async function(){
+  const $doc = document.getElementById('doc'), $toc = document.getElementById('toc');
+  document.getElementById('ver').textContent = '目前版本 ' + (window.CV_VERSION || '');
+  let md;
+  try{ const r = await fetch('manual.md', { cache: 'no-cache' }); if(!r.ok) throw new Error(r.status); md = await r.text(); }
+  catch(e){ $doc.innerHTML = '<p class="err">手冊讀取失敗，請重新整理頁面。</p>'; return; }
+  const html = DOMPurify.sanitize(marked.parse(md, { gfm: true }));
+  $doc.innerHTML = html;
+  // 標題尾端的 {#id} 變成錨點
+  $doc.querySelectorAll('h1,h2,h3').forEach(h=>{
+    const m = /\s*\{#([a-z0-9-]+)\}\s*$/.exec(h.textContent);
+    if(m){ h.id = m[1]; h.innerHTML = h.innerHTML.replace(/\s*\{#[a-z0-9-]+\}\s*$/, ''); }
+  });
+  $doc.querySelectorAll('pre').forEach(pre=>{
+    const b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = '複製';
+    b.onclick = async ()=>{ const t = pre.querySelector('code') ? pre.querySelector('code').textContent : pre.textContent;
+      try{ await navigator.clipboard.writeText(t); b.textContent = '已複製'; }catch(e){ const r = document.createRange(); r.selectNodeContents(pre.querySelector('code') || pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = '已選取，請按 Ctrl+C'; }
+      setTimeout(()=>b.textContent = '複製', 2000); };
+    pre.prepend(b);
+  });
+  $doc.querySelectorAll('a[href^="http"]').forEach(a=>{ a.target = '_blank'; a.rel = 'noopener'; });
+  const links = [];
+  $doc.querySelectorAll('h2[id],h3[id]').forEach(h=>{
+    const a = document.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent; a.className = h.tagName.toLowerCase();
+    $toc.appendChild(a); links.push([h, a]);
+  });
+  const back = document.createElement('a'); back.href = 'teacher.html'; back.className = 'back'; back.textContent = '← 回老師頁'; $toc.appendChild(back);
+  const vrow = [...$doc.querySelectorAll('#changelog ~ table tbody tr')][0];
+  if(vrow) document.getElementById('ver').textContent += '・更新於 ' + vrow.cells[0].textContent;
+  if(location.hash){ const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if(t){ t.scrollIntoView(); } }
+  const io = new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ links.forEach(([h,a])=>a.classList.toggle('on', h===e.target)); } }); }, { rootMargin: '0px 0px -70% 0px' });
+  links.forEach(([h])=>io.observe(h));
+})();
+</script>
+</body>
+</html>
